@@ -1,5 +1,8 @@
 import { z } from "zod";
+import { createSelectSchema } from "drizzle-zod";
+import { user } from "../schema";
 
+export const userSelectSchema = createSelectSchema(user);
 export const passwordSchema = z
   .string()
   .min(8, "Password must be at least 8 characters")
@@ -19,5 +22,6 @@ export const signUpSchema = z.object({
   password: passwordSchema,
 });
 
+export type User = z.infer<typeof userSelectSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
