@@ -6,7 +6,6 @@ export default function DashboardPage() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">Dashboard</h1>
-        <SignOutButton />
       </div>
       <UserInfo />
     </div>
