@@ -1,5 +1,6 @@
 import { LayoutDashboard, Users, Dumbbell, Sheet } from "lucide-react";
 import NavLink from "@/components/navlink";
+import SignOutButton from "./auth/sign-out-button";
 
 const navItems = [
   {
@@ -26,7 +27,7 @@ const navItems = [
 
 export default function Sidebar() {
   return (
-    <aside className=" w-64  border-r  p-6 ">
+    <aside className="flex flex-col w-64  border-r  p-6 ">
       <div className="flex items-center gap-2 mb-10">
         <Dumbbell className="h-8 w-8 text-green-600" />
         <h1 className="text-2xl font-bold">Panel Trenera</h1>
@@ -40,6 +41,10 @@ export default function Sidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <div className="mt-auto">
+        <SignOutButton />
+      </div>
     </aside>
   );
 }
