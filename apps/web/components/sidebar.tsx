@@ -1,0 +1,45 @@
+import { LayoutDashboard, Users, Dumbbell, Sheet } from "lucide-react";
+import NavLink from "@/components/navlink";
+
+const navItems = [
+  {
+    href: "/dashboard",
+    label: "Panel Główny",
+    icon: LayoutDashboard,
+  },
+  {
+    href: "/dashboard/clients",
+    label: "Podopieczni",
+    icon: Users,
+  },
+  {
+    href: "/dashboard/exercises",
+    label: "Biblioteka Ćwiczeń",
+    icon: Dumbbell,
+  },
+  {
+    href: "/dashboard/workout-plans",
+    label: "Kreator Planów",
+    icon: Sheet,
+  },
+];
+
+export default function Sidebar() {
+  return (
+    <aside className=" w-64  border-r  p-6 ">
+      <div className="flex items-center gap-2 mb-10">
+        <Dumbbell className="h-8 w-8 text-green-600" />
+        <h1 className="text-2xl font-bold">Panel Trenera</h1>
+      </div>
+
+      <nav className="flex flex-col gap-2">
+        {navItems.map((item) => (
+          <NavLink key={item.href} href={item.href}>
+            <item.icon className="h-4 w-4" />
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+    </aside>
+  );
+}
