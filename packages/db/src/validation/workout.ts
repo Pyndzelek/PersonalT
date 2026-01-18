@@ -13,7 +13,13 @@ import { z } from "zod";
 
 export const exerciseSelectSchema = createSelectSchema(exercise);
 export const exerciseInsertSchema = createInsertSchema(exercise, {
-  videoUrl: (schema) => schema.url().optional().or(z.literal("")),
+  title: (schema) =>
+    schema.min(3, "Nazwa ćwiczenia musi mieć co najmniej 3 znaki").max(255),
+  description: (schema) =>
+    schema.min(10, "Opis musi mieć co najmniej 10 znaków").max(5000),
+  instructions: (schema) =>
+    schema.min(10, "Instrukcje muszą mieć co najmniej 10 znaków").max(5000),
+  videoUrl: (schema) => schema.url(),
 }).omit({
   id: true,
   trainerId: true,

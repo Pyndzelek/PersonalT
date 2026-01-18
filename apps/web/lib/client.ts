@@ -7,4 +7,11 @@ if (!apiUrl) {
   throw new Error("Missing NEXT_PUBLIC_API_URL environment variable");
 }
 
-export const client = hc<AppType>(apiUrl);
+export const client = hc<AppType>(apiUrl, {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+    return fetch(input, {
+      ...init,
+      credentials: "include",
+    });
+  },
+});
