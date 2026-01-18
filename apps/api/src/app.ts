@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { cors } from "hono/cors";
 import { authRoute } from "./routes/auth";
+import { exercisesRoute } from "./routes/exercises";
+import { authMiddleware } from "./lib/middleware";
 
 const app = new Hono();
 
@@ -19,18 +21,15 @@ app.use(
     exposeHeaders: ["Content-Length"],
     maxAge: 600,
     credentials: true,
-  })
+  }),
 );
+
+app.use("/api/exercises/*", authMiddleware);
 
 const routes = app
   .basePath("/api")
-  .get("/health", (c) => {
-    return c.json({
-      status: "ok",
-      timestamp: new Date().toISOString(),
-    });
-  })
-  .route("/auth", authRoute);
+  .route("/auth", authRoute)
+  .route("/exercises", exercisesRoute);
 
 // Error Handling
 app.onError((err, c) => {
@@ -40,7 +39,7 @@ app.onError((err, c) => {
 app.notFound((c) => {
   return c.json(
     { error: "Not Found", message: `Route ${c.req.path} does not exist` },
-    404
+    404,
   );
 });
 
