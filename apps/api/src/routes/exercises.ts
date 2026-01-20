@@ -7,6 +7,7 @@ import { exercise, muscleGroupEnum } from "@repo/db/schemas";
 import {
   exerciseInsertSchema,
   exerciseUpdateSchema,
+  type Exercise,
 } from "@repo/db/validation";
 
 import { auth } from "../lib/auth";

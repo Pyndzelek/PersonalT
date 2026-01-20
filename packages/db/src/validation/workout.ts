@@ -19,7 +19,7 @@ export const exerciseInsertSchema = createInsertSchema(exercise, {
     schema.min(10, "Opis musi mieć co najmniej 10 znaków").max(5000),
   instructions: (schema) =>
     schema.min(10, "Instrukcje muszą mieć co najmniej 10 znaków").max(5000),
-  videoUrl: (schema) => schema.url(),
+  videoUrl: (schema) => schema.url().optional().nullable().or(z.literal("")),
 }).omit({
   id: true,
   trainerId: true,

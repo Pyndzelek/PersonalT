@@ -45,7 +45,7 @@ export function useAuth() {
 
       if (error) {
         throw new Error(
-          error.message || "Failed to create account. Please try again."
+          error.message || "Failed to create account. Please try again.",
         );
       }
 

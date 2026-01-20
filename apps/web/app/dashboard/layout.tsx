@@ -6,10 +6,10 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen ">
+    <div className="flex h-screen">
       <Sidebar />
 
-      <main>{children}</main>
+      <main className="flex-1 overflow-auto">{children}</main>
     </div>
   );
 }
