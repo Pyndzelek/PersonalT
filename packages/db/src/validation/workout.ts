@@ -6,6 +6,8 @@ import {
   workoutExercise,
   clientWorkoutPlan,
   workoutCompletion,
+  workoutTemplate,
+  workoutTemplateExercise,
 } from "../schema/workout";
 import { z } from "zod";
 
@@ -73,6 +75,64 @@ export const workoutExerciseInsertSchema = createInsertSchema(workoutExercise, {
   createdAt: true,
 });
 
+// WORKOUT TEMPLATES
+
+export const workoutTemplateSelectSchema = createSelectSchema(workoutTemplate);
+
+export const workoutTemplateInsertSchema = createInsertSchema(workoutTemplate, {
+  title: (schema) =>
+    schema.min(3, "Title must be at least 3 characters").max(255),
+  description: (schema) => schema.optional(),
+}).omit({
+  id: true,
+  trainerId: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// --- TEMPLATE EXERCISES ---
+
+export const workoutTemplateExerciseSelectSchema = createSelectSchema(
+  workoutTemplateExercise,
+);
+
+// Schema for a single exercise row within a template
+export const workoutTemplateExercisePayloadSchema = createInsertSchema(
+  workoutTemplateExercise,
+  {
+    sets: (schema) => schema.min(1).default(3),
+    reps: (schema) => schema.min(1, "Reps are required"),
+    weight: (schema) => schema.optional().nullable(), // Decimal treated as number/string
+    restSeconds: (schema) => schema.optional().nullable(),
+    rir: (schema) => schema.optional().nullable(),
+    tempo: (schema) => schema.optional().nullable(),
+    notes: (schema) => schema.optional().nullable(),
+  },
+)
+  .omit({
+    id: true,
+    templateId: true,
+    orderIndex: true,
+  })
+  .extend({
+    exerciseId: z.string().uuid(),
+  });
+
+// API SCHEMAS
+
+// POST /api/workouts
+export const createWorkoutTemplateSchema = z.object({
+  ...workoutTemplateInsertSchema.shape,
+  exercises: z
+    .array(workoutTemplateExercisePayloadSchema)
+    .optional()
+    .default([]),
+});
+
+// PATCH /api/workouts/:id
+export const updateWorkoutTemplateSchema =
+  createWorkoutTemplateSchema.partial();
+
 // CLIENT ASSIGNMENTS
 
 export const clientPlanSelectSchema = createSelectSchema(clientWorkoutPlan);
@@ -103,3 +163,10 @@ export type Exercise = z.infer<typeof exerciseSelectSchema>;
 export type NewExercise = z.infer<typeof exerciseInsertSchema>;
 export type WorkoutPlan = z.infer<typeof workoutPlanSelectSchema>;
 export type WorkoutLog = z.infer<typeof workoutCompletionInsertSchema>;
+
+// TEMPLATE Workout types
+export type WorkoutTemplate = z.infer<typeof workoutTemplateSelectSchema>;
+export type NewWorkoutTemplate = z.infer<typeof createWorkoutTemplateSchema>;
+export type WorkoutTemplateExercisePayload = z.infer<
+  typeof workoutTemplateExercisePayloadSchema
+>;
