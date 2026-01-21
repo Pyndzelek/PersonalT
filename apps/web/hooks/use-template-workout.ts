@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/lib/client";
-import type { NewWorkoutTemplate, WorkoutTemplate } from "@repo/db/validation";
+import type {
+  NewWorkoutTemplatePayload,
+  WorkoutTemplate,
+} from "@repo/db/validation";
 import { toast } from "sonner";
 
 const workoutKeys = {
@@ -60,7 +63,7 @@ export function useCreateWorkoutTemplate() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (data: NewWorkoutTemplate) => {
+    mutationFn: async (data: NewWorkoutTemplatePayload) => {
       const res = await client.api["template-workouts"].$post({ json: data });
 
       if (!res.ok) {
@@ -92,7 +95,7 @@ export function useUpdateWorkoutTemplate() {
       data,
     }: {
       id: string;
-      data: Partial<NewWorkoutTemplate>;
+      data: Partial<NewWorkoutTemplatePayload>;
     }) => {
       const res = await client.api["template-workouts"][":id"].$patch({
         param: { id },
