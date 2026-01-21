@@ -73,6 +73,8 @@ export const workoutExerciseInsertSchema = createInsertSchema(workoutExercise, {
 }).omit({
   id: true,
   createdAt: true,
+  orderIndex: true,
+  workoutId: true,
 });
 
 // WORKOUT TEMPLATES
@@ -97,12 +99,12 @@ export const workoutTemplateExerciseSelectSchema = createSelectSchema(
 );
 
 // Schema for a single exercise row within a template
-export const workoutTemplateExercisePayloadSchema = createInsertSchema(
+export const workoutTemplateExerciseInsertSchema = createInsertSchema(
   workoutTemplateExercise,
   {
     sets: (schema) => schema.min(1).default(3),
     reps: (schema) => schema.min(1, "Reps are required"),
-    weight: (schema) => schema.optional().nullable(), // Decimal treated as number/string
+    weight: (schema) => schema.optional().nullable(),
     restSeconds: (schema) => schema.optional().nullable(),
     rir: (schema) => schema.optional().nullable(),
     tempo: (schema) => schema.optional().nullable(),
@@ -121,10 +123,9 @@ export const workoutTemplateExercisePayloadSchema = createInsertSchema(
 // API SCHEMAS
 
 // POST /api/workouts
-export const createWorkoutTemplateSchema = z.object({
-  ...workoutTemplateInsertSchema.shape,
+export const createWorkoutTemplateSchema = workoutTemplateInsertSchema.extend({
   exercises: z
-    .array(workoutTemplateExercisePayloadSchema)
+    .array(workoutTemplateExerciseInsertSchema)
     .optional()
     .default([]),
 });
@@ -166,7 +167,14 @@ export type WorkoutLog = z.infer<typeof workoutCompletionInsertSchema>;
 
 // TEMPLATE Workout types
 export type WorkoutTemplate = z.infer<typeof workoutTemplateSelectSchema>;
-export type NewWorkoutTemplate = z.infer<typeof createWorkoutTemplateSchema>;
-export type WorkoutTemplateExercisePayload = z.infer<
-  typeof workoutTemplateExercisePayloadSchema
+export type ExerciseTemplate = z.infer<
+  typeof workoutTemplateExerciseSelectSchema
+>;
+
+//Those are sent from fronted to backend
+export type NewWorkoutTemplatePayload = z.infer<
+  typeof createWorkoutTemplateSchema
+>;
+export type NewTemplateExercisePayload = z.infer<
+  typeof workoutTemplateExerciseInsertSchema
 >;

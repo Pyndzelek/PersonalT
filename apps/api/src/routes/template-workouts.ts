@@ -18,7 +18,7 @@ type AuthEnv = {
   };
 };
 
-export const workoutsRoute = new Hono<AuthEnv>()
+export const workoutTemplatesRoute = new Hono<AuthEnv>()
 
   // ALL TEMPLATES
   .get("/", async (c) => {

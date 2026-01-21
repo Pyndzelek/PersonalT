@@ -25,7 +25,9 @@ app.use(
   }),
 );
 
+// Protected Routes
 app.use("/api/exercises/*", authMiddleware);
+app.use("/api/template-workouts/*", authMiddleware);
 
 const routes = app
   .basePath("/api")
