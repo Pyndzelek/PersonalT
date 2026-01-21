@@ -124,10 +124,7 @@ export const workoutTemplateExerciseInsertSchema = createInsertSchema(
 
 // POST /api/workouts
 export const createWorkoutTemplateSchema = workoutTemplateInsertSchema.extend({
-  exercises: z
-    .array(workoutTemplateExerciseInsertSchema)
-    .optional()
-    .default([]),
+  exercises: z.array(workoutTemplateExerciseInsertSchema),
 });
 
 // PATCH /api/workouts/:id
