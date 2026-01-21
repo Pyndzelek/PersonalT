@@ -1,0 +1,137 @@
+"use client";
+
+import { useFormContext } from "react-hook-form";
+import { GripVertical, Trash2, Loader2, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { getMuscleLabel } from "@/lib/muscle-polish-language";
+import type { NewWorkoutTemplatePayload } from "@repo/db/validation";
+import { useExercisesByIds } from "@/hooks/use-exercise";
+import type { FieldArrayWithId, UseFieldArrayRemove } from "react-hook-form";
+import { Separator } from "@/components/ui/separator";
+
+interface WorkoutExercisesListProps {
+  fields: FieldArrayWithId<NewWorkoutTemplatePayload, "exercises", "id">[];
+  remove: UseFieldArrayRemove;
+}
+
+export function WorkoutExercisesList({
+  fields,
+  remove,
+}: WorkoutExercisesListProps) {
+  const { control } = useFormContext<NewWorkoutTemplatePayload>();
+
+  const exerciseIds = fields.map((field) => field.exerciseId);
+  const exerciseQueries = useExercisesByIds(exerciseIds);
+
+  if (fields.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center space-y-4 rounded-md border border-dashed bg-muted/10 py-12 text-sm text-muted-foreground">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-background shadow-sm border">
+          <Trash2 className="h-6 w-6 text-muted-foreground/50" />
+        </div>
+        <div className="text-center space-y-1">
+          <p className="font-medium text-foreground">Brak dodanych ćwiczeń</p>
+          <p className="text-muted-foreground">
+            Wybierz ćwiczenia z biblioteki aby rozpocząć
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {fields.map((field, index) => {
+        const {
+          data: exerciseDetails,
+          isLoading,
+          isError,
+        } = exerciseQueries[index] || {};
+
+        return (
+          <div
+            key={field.id}
+            className="items-center grid grid-cols-3 rounded-lg border p-4 shadow-sm transition hover:shadow-md"
+          >
+            <div className="flex items-center">
+              <GripVertical className="justify-self-start h-5 w-5 mr-4 cursor-grab text-muted-foreground/50 hover:text-foreground" />
+
+              <h4 className="justify-self-start font-semibold  tracking-tight flex  gap-2">
+                <span>{index + 1}.</span>
+
+                {isLoading ? (
+                  <span className="flex items-center text-muted-foreground">
+                    <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                    Ładowanie...
+                  </span>
+                ) : isError || !exerciseDetails ? (
+                  <span className="flex items-center text-destructive">
+                    <AlertCircle className="mr-2 h-3 w-3" />
+                    Nie znaleziono ćwiczenia
+                  </span>
+                ) : (
+                  exerciseDetails.title
+                )}
+              </h4>
+            </div>
+
+            <div className="justify-self-start grid grid-cols-2 gap-4">
+              <FormField
+                control={control}
+                name={`exercises.${index}.sets`}
+                render={({ field }) => (
+                  <FormItem className="-space-y-1">
+                    <FormLabel className="text-xs text-muted-foreground">
+                      Serie
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        className="h-8 bg-muted/20"
+                        {...field}
+                        onChange={(e) => field.onChange(Number(e.target.value))}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={control}
+                name={`exercises.${index}.reps`}
+                render={({ field }) => (
+                  <FormItem className="-space-y-1">
+                    <FormLabel className="text-xs text-muted-foreground">
+                      Powt.
+                    </FormLabel>
+                    <FormControl>
+                      <Input className="h-8 bg-muted/20" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="justify-self-end h-8 w-8 text-muted-foreground hover:text-destructive  "
+              onClick={() => remove(index)}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

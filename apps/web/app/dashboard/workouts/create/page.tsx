@@ -15,12 +15,15 @@ import { ArrowLeft, Save, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createWorkoutTemplateSchema } from "@repo/db/validation";
 import type { NewWorkoutTemplatePayload } from "@repo/db/validation";
 import { Form } from "@/components/ui/form";
 import { useCreateWorkoutTemplate } from "@/hooks/use-template-workout";
+import { ExercisePicker } from "@/components/workout/exercise-picker";
+import { WorkoutExercisesList } from "@/components/workout/workout-exercises-list";
+import { toast } from "sonner";
 
 export default function CreateWorkoutTemplatePage() {
   const router = useRouter();
@@ -35,6 +38,26 @@ export default function CreateWorkoutTemplatePage() {
       exercises: [],
     },
   });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "exercises",
+  });
+
+  // 2. Define the add handler here
+  const handleAddExercise = (exerciseId: string) => {
+    append({
+      exerciseId,
+      sets: 3,
+      reps: "10",
+      weight: null,
+      tempo: null,
+      restSeconds: null,
+      rir: null,
+      notes: null,
+    });
+    toast.success("Ćwiczenie dodane do treningu.");
+  };
 
   return (
     <div className="flex flex-col gap-8 p-10">
@@ -53,7 +76,7 @@ export default function CreateWorkoutTemplatePage() {
           </CardContent>
         </Card>
 
-        <Card className="min-h-100">
+        <Card>
           <CardHeader>
             <CardTitle className="text-xl ">2. Trening</CardTitle>
             <CardDescription>
@@ -61,17 +84,12 @@ export default function CreateWorkoutTemplatePage() {
               powtórzenia.
             </CardDescription>
             <CardAction>
-              <Button
-                variant="outline"
-                className="hover:cursor-pointer hover:scale-105 transition"
-                size="sm"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Dodaj ćwiczenie
-              </Button>
+              <ExercisePicker onAddExercise={handleAddExercise} />
             </CardAction>
           </CardHeader>
-          <CardContent>{/*  WorkoutExercisesForm */}</CardContent>
+          <CardContent>
+            <WorkoutExercisesList fields={fields} remove={remove} />
+          </CardContent>
         </Card>
 
         <div className="self-end flex gap-3">
