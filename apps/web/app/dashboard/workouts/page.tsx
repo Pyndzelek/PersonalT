@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import WorkoutsList from "@/components/workout/workouts-list";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import React from "react";
@@ -9,7 +10,7 @@ export default function WorkoutsPage() {
       <Header />
 
       <div>
-        <p>Lista szablonów treningów pojawi się tutaj.</p>
+        <WorkoutsList />
       </div>
     </div>
   );

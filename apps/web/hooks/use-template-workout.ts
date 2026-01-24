@@ -12,9 +12,16 @@ const workoutKeys = {
   detail: (id: string) => [...workoutKeys.all, "detail", id] as const,
 };
 
+export type WorkoutListCell = Pick<
+  WorkoutTemplate,
+  "id" | "title" | "description" | "createdAt" | "updatedAt"
+> & {
+  exerciseCount: number;
+};
+
 // 1. FETCH ALL TEMPLATES
 export function useWorkoutTemplates() {
-  return useQuery<WorkoutTemplate[]>({
+  return useQuery<WorkoutListCell[]>({
     queryKey: workoutKeys.lists(),
     queryFn: async () => {
       const res = await client.api["template-workouts"].$get();
@@ -22,15 +29,13 @@ export function useWorkoutTemplates() {
 
       const rawData = await res.json();
 
-      // Convert date strings to Date objects
       return rawData.map((item: any) => ({
         ...item,
         createdAt: new Date(item.createdAt),
         updatedAt: new Date(item.updatedAt),
-      })) as WorkoutTemplate[];
+      }));
     },
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    placeholderData: (previousData) => previousData,
+    staleTime: 1000 * 60 * 5,
   });
 }
 
