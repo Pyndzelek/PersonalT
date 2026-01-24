@@ -82,8 +82,7 @@ export const workoutExerciseInsertSchema = createInsertSchema(workoutExercise, {
 export const workoutTemplateSelectSchema = createSelectSchema(workoutTemplate);
 
 export const workoutTemplateInsertSchema = createInsertSchema(workoutTemplate, {
-  title: (schema) =>
-    schema.min(3, "Title must be at least 3 characters").max(255),
+  title: (schema) => schema.min(1, "Tytuł jest wymagany").max(255),
   description: (schema) => schema.optional(),
 }).omit({
   id: true,
@@ -102,8 +101,8 @@ export const workoutTemplateExerciseSelectSchema = createSelectSchema(
 export const workoutTemplateExerciseInsertSchema = createInsertSchema(
   workoutTemplateExercise,
   {
-    sets: (schema) => schema.min(1).default(3),
-    reps: (schema) => schema.min(1, "Reps are required"),
+    sets: (schema) => schema.min(1, "Serie są wymagane").default(3),
+    reps: (schema) => schema.min(1, "Powtórzenia są wymagane"),
     weight: (schema) => schema.optional().nullable(),
     restSeconds: (schema) => schema.optional().nullable(),
     rir: (schema) => schema.optional().nullable(),
@@ -124,7 +123,12 @@ export const workoutTemplateExerciseInsertSchema = createInsertSchema(
 
 // POST /api/workouts
 export const createWorkoutTemplateSchema = workoutTemplateInsertSchema.extend({
-  exercises: z.array(workoutTemplateExerciseInsertSchema),
+  exercises: z
+    .array(
+      workoutTemplateExerciseInsertSchema,
+      "Musisz dodać co najmniej jedno ćwiczenie",
+    )
+    .min(1),
 });
 
 // PATCH /api/workouts/:id

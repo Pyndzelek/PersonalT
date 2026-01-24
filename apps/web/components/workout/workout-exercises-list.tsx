@@ -11,11 +11,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { getMuscleLabel } from "@/lib/muscle-polish-language";
 import type { NewWorkoutTemplatePayload } from "@repo/db/validation";
 import { useExercisesByIds } from "@/hooks/use-exercise";
 import type { FieldArrayWithId, UseFieldArrayRemove } from "react-hook-form";
-import { Separator } from "@/components/ui/separator";
 
 interface WorkoutExercisesListProps {
   fields: FieldArrayWithId<NewWorkoutTemplatePayload, "exercises", "id">[];
@@ -26,12 +24,36 @@ export function WorkoutExercisesList({
   fields,
   remove,
 }: WorkoutExercisesListProps) {
-  const { control } = useFormContext<NewWorkoutTemplatePayload>();
+  // 1. Destructure formState to access errors
+  const {
+    control,
+    formState: { errors },
+  } = useFormContext<NewWorkoutTemplatePayload>();
 
   const exerciseIds = fields.map((field) => field.exerciseId);
   const exerciseQueries = useExercisesByIds(exerciseIds);
 
   if (fields.length === 0) {
+    const hasError = !!errors.exercises;
+
+    if (hasError) {
+      return (
+        <div className="flex flex-col items-center justify-center space-y-4 rounded-md border border-dashed border-destructive/50 bg-destructive/10 text-destructive py-12 text-sm ">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-background shadow-sm shadow-destructive/70 border">
+            <Trash2 className="h-6 w-6 " />
+          </div>
+          <div className="text-center space-y-1">
+            <p className="font-medium text-destructive">
+              Brak dodanych ćwiczeń
+            </p>
+            <p className="text-destructive">
+              Musisz dodać co najmniej jedno ćwiczenie
+            </p>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="flex flex-col items-center justify-center space-y-4 rounded-md border border-dashed bg-muted/10 py-12 text-sm text-muted-foreground">
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-background shadow-sm border">
@@ -97,7 +119,11 @@ export function WorkoutExercisesList({
                         type="number"
                         className="h-8 bg-muted/20"
                         {...field}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          field.onChange(value === "" ? "" : Number(value));
+                        }}
+                        value={field.value === 0 ? "" : field.value}
                       />
                     </FormControl>
                     <FormMessage />
