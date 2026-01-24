@@ -1,12 +1,18 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, inArray } from "drizzle-orm";
+import type { InferInsertModel } from "drizzle-orm";
 
 import { db } from "@repo/db/client";
-import { workoutTemplate, workoutTemplateExercise } from "@repo/db/schemas";
+import {
+  workoutTemplate,
+  workoutTemplateExercise,
+  exercise,
+} from "@repo/db/schemas";
 import {
   createWorkoutTemplateSchema,
   updateWorkoutTemplateSchema,
+  type ExerciseRowPayload,
 } from "@repo/db/validation";
 
 import { auth } from "../lib/auth";
@@ -18,36 +24,80 @@ type AuthEnv = {
   };
 };
 
+type DbExerciseInsert = InferInsertModel<typeof workoutTemplateExercise>;
+
+const mapExercisePayloadToDb = (
+  ex: ExerciseRowPayload,
+  templateId: string,
+  index: number,
+): DbExerciseInsert => ({
+  id: crypto.randomUUID(),
+  templateId,
+  exerciseId: ex.exerciseId,
+  orderIndex: index,
+  sets: ex.sets,
+  reps: ex.reps,
+  weight: ex.weight != null ? String(ex.weight) : null,
+  tempo: ex.tempo ?? null,
+  restSeconds: ex.restSeconds ?? null,
+  rir: ex.rir ?? null,
+  notes: ex.notes ?? null,
+});
+
+const validateExercisesOwnership = async (
+  exerciseIds: string[],
+  trainerId: string,
+) => {
+  if (exerciseIds.length === 0) return true;
+
+  const validExercises = await db
+    .select({ id: exercise.id })
+    .from(exercise)
+    .where(
+      and(inArray(exercise.id, exerciseIds), eq(exercise.trainerId, trainerId)),
+    );
+
+  const foundIds = new Set(validExercises.map((e) => e.id));
+  const missingIds = exerciseIds.filter((id) => !foundIds.has(id));
+
+  if (missingIds.length > 0) {
+    throw new Error(
+      `Invalid or unauthorized Exercise IDs: ${missingIds.join(", ")}`,
+    );
+  }
+};
+
 export const workoutTemplatesRoute = new Hono<AuthEnv>()
 
-  // ALL TEMPLATES with Exercise Count
   .get("/", async (c) => {
     const user = c.get("user");
 
-    const data = await db
-      .select({
-        id: workoutTemplate.id,
-        title: workoutTemplate.title,
-        description: workoutTemplate.description,
-        createdAt: workoutTemplate.createdAt,
-        updatedAt: workoutTemplate.updatedAt,
+    try {
+      const data = await db
+        .select({
+          id: workoutTemplate.id,
+          title: workoutTemplate.title,
+          description: workoutTemplate.description,
+          createdAt: workoutTemplate.createdAt,
+          updatedAt: workoutTemplate.updatedAt,
+          exerciseCount: sql<number>`count(${workoutTemplateExercise.id})::int`,
+        })
+        .from(workoutTemplate)
+        .leftJoin(
+          workoutTemplateExercise,
+          eq(workoutTemplate.id, workoutTemplateExercise.templateId),
+        )
+        .where(eq(workoutTemplate.trainerId, user.id))
+        .groupBy(workoutTemplate.id)
+        .orderBy(desc(workoutTemplate.createdAt));
 
-        exerciseCount:
-          sql<number>`count(${workoutTemplateExercise.id})`.mapWith(Number),
-      })
-      .from(workoutTemplate)
-      .leftJoin(
-        workoutTemplateExercise,
-        eq(workoutTemplate.id, workoutTemplateExercise.templateId),
-      )
-      .where(eq(workoutTemplate.trainerId, user.id))
-      .groupBy(workoutTemplate.id)
-      .orderBy(desc(workoutTemplate.createdAt));
-
-    return c.json(data);
+      return c.json(data);
+    } catch (err) {
+      console.error("Fetch templates error:", err);
+      return c.json({ error: "Failed to fetch templates" }, 500);
+    }
   })
 
-  // SINGLE TEMPLATE (With Exercises)
   .get("/:id", async (c) => {
     const user = c.get("user");
     const id = c.req.param("id");
@@ -58,7 +108,14 @@ export const workoutTemplatesRoute = new Hono<AuthEnv>()
         exercises: {
           orderBy: (wte, { asc }) => [asc(wte.orderIndex)],
           with: {
-            exercise: true,
+            exercise: {
+              columns: {
+                id: true,
+                title: true,
+                primaryMuscleGroup: true,
+                videoUrl: true,
+              },
+            },
           },
         },
       },
@@ -68,14 +125,17 @@ export const workoutTemplatesRoute = new Hono<AuthEnv>()
     return c.json(data);
   })
 
-  // 3. CREATE TEMPLATE (Transactional)
   .post("/", zValidator("json", createWorkoutTemplateSchema), async (c) => {
     const user = c.get("user");
     const { exercises, ...templateData } = c.req.valid("json");
 
     try {
+      const uniqueExerciseIds = [
+        ...new Set(exercises.map((e) => e.exerciseId)),
+      ];
+      await validateExercisesOwnership(uniqueExerciseIds, user.id);
+
       const result = await db.transaction(async (tx) => {
-        // A. Insert Template Header
         const [newTemplate] = await tx
           .insert(workoutTemplate)
           .values({
@@ -84,19 +144,10 @@ export const workoutTemplatesRoute = new Hono<AuthEnv>()
           })
           .returning();
 
-        if (exercises && exercises.length > 0) {
-          const exerciseRows = exercises.map((ex, index) => ({
-            templateId: newTemplate.id,
-            exerciseId: ex.exerciseId,
-            orderIndex: index,
-            sets: ex.sets,
-            reps: ex.reps,
-            weight: ex.weight ? String(ex.weight) : null,
-            tempo: ex.tempo,
-            restSeconds: ex.restSeconds,
-            rir: ex.rir,
-            notes: ex.notes,
-          }));
+        if (exercises.length > 0) {
+          const exerciseRows = exercises.map((ex, index) =>
+            mapExercisePayloadToDb(ex, newTemplate.id, index),
+          );
 
           await tx.insert(workoutTemplateExercise).values(exerciseRows);
         }
@@ -106,20 +157,25 @@ export const workoutTemplatesRoute = new Hono<AuthEnv>()
 
       return c.json(result, 201);
     } catch (err) {
+      if (
+        err instanceof Error &&
+        err.message.includes("Invalid or unauthorized")
+      ) {
+        return c.json({ error: err.message }, 400);
+      }
       console.error("Create template error:", err);
       return c.json({ error: "Failed to create workout template" }, 500);
     }
   })
 
-  // 4. UPDATE TEMPLATE
   .patch("/:id", zValidator("json", updateWorkoutTemplateSchema), async (c) => {
     const user = c.get("user");
     const id = c.req.param("id");
     const { exercises, ...templateData } = c.req.valid("json");
 
-    // Verify ownership
     const existing = await db.query.workoutTemplate.findFirst({
       where: (wt, { eq, and }) => and(eq(wt.id, id), eq(wt.trainerId, user.id)),
+      columns: { id: true },
     });
 
     if (!existing) {
@@ -127,6 +183,13 @@ export const workoutTemplatesRoute = new Hono<AuthEnv>()
     }
 
     try {
+      if (exercises && exercises.length > 0) {
+        const uniqueExerciseIds = [
+          ...new Set(exercises.map((e) => e.exerciseId)),
+        ];
+        await validateExercisesOwnership(uniqueExerciseIds, user.id);
+      }
+
       const result = await db.transaction(async (tx) => {
         const [updatedTemplate] = await tx
           .update(workoutTemplate)
@@ -137,25 +200,15 @@ export const workoutTemplatesRoute = new Hono<AuthEnv>()
           .where(eq(workoutTemplate.id, id))
           .returning();
 
-        if (exercises) {
+        if (exercises !== undefined) {
           await tx
             .delete(workoutTemplateExercise)
             .where(eq(workoutTemplateExercise.templateId, id));
 
           if (exercises.length > 0) {
-            const exerciseRows = exercises.map((ex, index) => ({
-              templateId: id,
-              exerciseId: ex.exerciseId,
-              orderIndex: index,
-              sets: ex.sets,
-              reps: ex.reps,
-              weight: ex.weight ? String(ex.weight) : null,
-              tempo: ex.tempo,
-              restSeconds: ex.restSeconds,
-              rir: ex.rir,
-              notes: ex.notes,
-            }));
-
+            const exerciseRows = exercises.map((ex, index) =>
+              mapExercisePayloadToDb(ex, id, index),
+            );
             await tx.insert(workoutTemplateExercise).values(exerciseRows);
           }
         }
@@ -165,23 +218,37 @@ export const workoutTemplatesRoute = new Hono<AuthEnv>()
 
       return c.json(result);
     } catch (err) {
+      if (
+        err instanceof Error &&
+        err.message.includes("Invalid or unauthorized")
+      ) {
+        return c.json({ error: err.message }, 400);
+      }
       console.error("Update template error:", err);
       return c.json({ error: "Failed to update workout template" }, 500);
     }
   })
 
-  // 5. DELETE TEMPLATE
   .delete("/:id", async (c) => {
     const user = c.get("user");
     const id = c.req.param("id");
-    const [deleted] = await db
-      .delete(workoutTemplate)
-      .where(
-        and(eq(workoutTemplate.id, id), eq(workoutTemplate.trainerId, user.id)),
-      )
-      .returning();
 
-    if (!deleted) return c.json({ error: "Unauthorized or Not Found" }, 404);
+    try {
+      const [deleted] = await db
+        .delete(workoutTemplate)
+        .where(
+          and(
+            eq(workoutTemplate.id, id),
+            eq(workoutTemplate.trainerId, user.id),
+          ),
+        )
+        .returning({ id: workoutTemplate.id });
 
-    return c.json({ success: true, id: deleted.id });
+      if (!deleted) return c.json({ error: "Unauthorized or Not Found" }, 404);
+
+      return c.json({ success: true, id: deleted.id });
+    } catch (err) {
+      console.error("Delete template error:", err);
+      return c.json({ error: "Failed to delete template" }, 500);
+    }
   });

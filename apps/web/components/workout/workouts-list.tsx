@@ -10,10 +10,8 @@ import {
 import { WorkoutCard } from "@/components/workout/workout-card";
 
 export default function WorkoutsList() {
-  // 1. Fetch Data (Cached by React Query)
   const { data: templates, isLoading, isError } = useWorkoutTemplates();
 
-  // 2. Delete Mutation
   const { mutate: deleteTemplate, isPending: isDeleting } =
     useDeleteWorkoutTemplate();
 
@@ -38,14 +36,13 @@ export default function WorkoutsList() {
 
   return (
     <div className="space-y-8">
-      {/* Grid List */}
       {templates && templates.length > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {templates.map((template) => (
             <WorkoutCard
               key={template.id}
-              data={template} // Passes { title, exerciseCount, ... }
-              editUrl={`/dashboard/workouts/${template.id}/edit`}
+              data={template}
+              editUrl={`/dashboard/workouts/${template.id}`}
               onDelete={deleteTemplate}
               isDeleting={isDeleting}
             />
@@ -62,7 +59,7 @@ export default function WorkoutsList() {
             Nie masz jeszcze żadnych szablonów. Stwórz pierwszy trening, aby
             przyspieszyć pracę z klientami.
           </p>
-          <Link href="/dashboard/workouts/new">
+          <Link href="/dashboard/workouts/create">
             <Button variant="outline">Stwórz pierwszy szablon</Button>
           </Link>
         </div>

@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 
 import WorkoutTemplateForm from "@/components/workout/workout-template-form";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default function CreateWorkoutTemplatePage() {
@@ -24,7 +25,9 @@ function Header() {
         </p>
       </div>
       <Link href="/dashboard/workouts">
-        <Button variant="secondary">Anuluj</Button>
+        <Button variant="secondary">
+          <ArrowLeft className="h-4 w-4" /> Powrót
+        </Button>
       </Link>
     </div>
   );

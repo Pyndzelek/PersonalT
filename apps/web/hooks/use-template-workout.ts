@@ -19,7 +19,6 @@ export type WorkoutListCell = Pick<
   exerciseCount: number;
 };
 
-// 1. FETCH ALL TEMPLATES
 export function useWorkoutTemplates() {
   return useQuery<WorkoutListCell[]>({
     queryKey: workoutKeys.lists(),
@@ -39,11 +38,12 @@ export function useWorkoutTemplates() {
   });
 }
 
-// 2. FETCH SINGLE TEMPLATE (With Exercises)
-export function useWorkoutTemplate(id: string) {
-  return useQuery({
-    queryKey: workoutKeys.detail(id),
+export function useWorkoutTemplate(id?: string) {
+  return useQuery<NewWorkoutTemplatePayload>({
+    queryKey: workoutKeys.detail(id ?? ""),
     queryFn: async () => {
+      if (!id) throw new Error("No ID provided");
+
       const res = await client.api["template-workouts"][":id"].$get({
         param: { id },
       });
@@ -51,19 +51,29 @@ export function useWorkoutTemplate(id: string) {
 
       const rawData = await res.json();
 
-      return {
-        ...rawData,
-        createdAt: new Date(rawData.createdAt),
-        updatedAt: new Date(rawData.updatedAt),
-        // Ensure exercises are included in the return type if needed by the UI
+      const transformed: NewWorkoutTemplatePayload = {
+        title: rawData.title,
+        description: rawData.description,
+        exercises: rawData.exercises.map((joinRow: any) => ({
+          exerciseId: joinRow.exercise.id,
+          sets: joinRow.sets,
+          reps: joinRow.reps,
+          weight: joinRow.weight,
+          tempo: joinRow.tempo,
+          restSeconds: joinRow.restSeconds,
+          rir: joinRow.rir,
+          notes: joinRow.notes,
+        })),
       };
+
+      return transformed;
     },
     enabled: !!id,
-    staleTime: 1000 * 60 * 10, // 10 minutes
+    staleTime: 1000 * 60 * 10,
+    retry: false,
   });
 }
 
-// 3. CREATE TEMPLATE
 export function useCreateWorkoutTemplate() {
   const queryClient = useQueryClient();
 
@@ -72,14 +82,11 @@ export function useCreateWorkoutTemplate() {
       const res = await client.api["template-workouts"].$post({ json: data });
 
       if (!res.ok) {
-        let msg = "Failed to create workout template";
-        try {
-          const errorData = await res.json();
-          msg = (errorData as any).error || msg;
-        } catch {}
-        throw new Error(msg);
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(
+          (errorData as any).error || "Failed to create workout template",
+        );
       }
-
       return res.json();
     },
     onSuccess: () => {
@@ -90,7 +97,6 @@ export function useCreateWorkoutTemplate() {
   });
 }
 
-// 4. UPDATE TEMPLATE
 export function useUpdateWorkoutTemplate() {
   const queryClient = useQueryClient();
 
@@ -100,21 +106,27 @@ export function useUpdateWorkoutTemplate() {
       data,
     }: {
       id: string;
-      data: Partial<NewWorkoutTemplatePayload>;
+      data: NewWorkoutTemplatePayload;
     }) => {
       const res = await client.api["template-workouts"][":id"].$patch({
         param: { id },
         json: data,
       });
 
-      if (!res.ok) throw new Error("Failed to update workout template");
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(
+          (errorData as any).error || "Failed to update workout template",
+        );
+      }
       return res.json();
     },
     onSuccess: (updatedData, variables) => {
-      // Refresh list
       queryClient.invalidateQueries({ queryKey: workoutKeys.lists() });
-      // Update specific detail view immediately
-      queryClient.setQueryData(workoutKeys.detail(variables.id), updatedData);
+
+      queryClient.invalidateQueries({
+        queryKey: workoutKeys.detail(variables.id),
+      });
 
       toast.success("Szablon treningu zaktualizowany");
     },
@@ -122,7 +134,6 @@ export function useUpdateWorkoutTemplate() {
   });
 }
 
-// 5. DELETE TEMPLATE
 export function useDeleteWorkoutTemplate() {
   const queryClient = useQueryClient();
 
@@ -131,7 +142,12 @@ export function useDeleteWorkoutTemplate() {
       const res = await client.api["template-workouts"][":id"].$delete({
         param: { id },
       });
-      if (!res.ok) throw new Error("Failed to delete workout template");
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(
+          (errorData as any).error || "Failed to delete workout template",
+        );
+      }
       return res.json();
     },
     onSuccess: () => {

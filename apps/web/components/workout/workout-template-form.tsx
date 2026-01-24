@@ -1,5 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useFieldArray, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Save, Loader2, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -9,27 +16,43 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Form } from "@/components/ui/form";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 import { WorkoutInfoForm } from "@/components/workout/workout-info-form";
-import { ArrowLeft, Save, Loader2 } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-
-import { useFieldArray, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { createWorkoutTemplateSchema } from "@repo/db/validation";
-import type { NewWorkoutTemplatePayload } from "@repo/db/validation";
-import { Form } from "@/components/ui/form";
-import { useCreateWorkoutTemplate } from "@/hooks/use-template-workout";
 import { ExercisePicker } from "@/components/workout/exercise-picker";
 import { WorkoutExercisesList } from "@/components/workout/workout-exercises-list";
-import { toast } from "sonner";
 
-export default function WorkoutTemplateForm() {
+import { createWorkoutTemplateSchema } from "@repo/db/validation";
+import type { NewWorkoutTemplatePayload } from "@repo/db/validation";
+import {
+  useCreateWorkoutTemplate,
+  useUpdateWorkoutTemplate,
+  useWorkoutTemplate,
+} from "@/hooks/use-template-workout";
+
+interface WorkoutTemplateFormProps {
+  templateId?: string;
+}
+
+export default function WorkoutTemplateForm({
+  templateId,
+}: WorkoutTemplateFormProps) {
   const router = useRouter();
+  const isEditMode = !!templateId;
 
-  // Custom hook handles the API call + Success/Error Toasts
-  const { mutate: createTemplate, isPending } = useCreateWorkoutTemplate();
+  const {
+    data: initialData,
+    isLoading: isLoadingData,
+    isError,
+  } = useWorkoutTemplate(templateId);
+
+  const { mutate: createTemplate, isPending: isCreating } =
+    useCreateWorkoutTemplate();
+  const { mutate: updateTemplate, isPending: isUpdating } =
+    useUpdateWorkoutTemplate();
+
+  const isSaving = isCreating || isUpdating;
 
   const form = useForm<NewWorkoutTemplatePayload>({
     resolver: zodResolver(createWorkoutTemplateSchema),
@@ -38,9 +61,11 @@ export default function WorkoutTemplateForm() {
       description: "",
       exercises: [],
     },
+
+    values: initialData,
   });
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, move } = useFieldArray({
     control: form.control,
     name: "exercises",
   });
@@ -59,35 +84,67 @@ export default function WorkoutTemplateForm() {
     toast.success("Ćwiczenie dodane do treningu.");
   };
 
-  // 1. Valid Submission Handler
   const onSubmit = (data: NewWorkoutTemplatePayload) => {
-    createTemplate(data, {
-      onSuccess: () => {
-        // Redirect only on success
-        router.push("/dashboard/workouts");
-      },
-      // Note: onError is already handled globally in the custom hook
-    });
+    if (isEditMode && templateId) {
+      updateTemplate(
+        { id: templateId, data },
+        {
+          onSuccess: () => router.push("/dashboard/workouts"),
+        },
+      );
+    } else {
+      createTemplate(data, {
+        onSuccess: () => router.push("/dashboard/workouts"),
+      });
+    }
   };
 
-  // 2. Invalid Submission Handler (UX Best Practice)
   const onInvalid = (errors: any) => {
     toast.error("Formularz zawiera błędy. Sprawdź poprawność danych.");
   };
 
+  if (isEditMode && isLoadingData) {
+    return (
+      <div className="flex h-[50vh] w-full items-center justify-center flex-col gap-4">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="text-muted-foreground text-sm">Ładowanie szablonu...</p>
+      </div>
+    );
+  }
+
+  if (isEditMode && isError) {
+    return (
+      <div className="flex h-[50vh] w-full items-center justify-center flex-col gap-4">
+        <Alert variant="destructive" className="max-w-md">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Błąd</AlertTitle>
+          <AlertDescription>
+            Nie udało się załadować szablonu. Może został usunięty lub nie masz
+            do niego dostępu.
+          </AlertDescription>
+        </Alert>
+        <Link href="/dashboard/workouts">
+          <Button variant="outline">Wróć do listy</Button>
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <Form {...form}>
       <form
-        // Pass both the Success and Invalid handlers
         onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-        className="flex flex-col gap-8"
+        className="flex flex-col gap-8 pb-20"
       >
-        {/* SECTION 1: INFO */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">1. Informacje podstawowe</CardTitle>
+            <CardTitle className="text-xl">
+              1. {isEditMode ? "Edytuj szablon" : "Nowy szablon"}
+            </CardTitle>
             <CardDescription>
-              Nazwij swój szablon i dodaj opcjonalny opis.
+              {isEditMode
+                ? "Wprowadź zmiany w istniejącym planie."
+                : "Nazwij swój szablon i dodaj opcjonalny opis."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -95,40 +152,43 @@ export default function WorkoutTemplateForm() {
           </CardContent>
         </Card>
 
-        {/* SECTION 2: EXERCISES */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-xl">2. Trening</CardTitle>
-            <CardDescription>
-              Dodaj ćwiczenia, przeciągnij, aby zmienić kolejność. Ustaw serie i
-              powtórzenia.
-            </CardDescription>
-            <CardAction>
-              {/* Prevents this button from submitting the form */}
-              <ExercisePicker onAddExercise={handleAddExercise} />
-            </CardAction>
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <CardTitle className="text-xl">2. Trening</CardTitle>
+                <CardDescription>
+                  Dodaj ćwiczenia, przeciągnij, aby zmienić kolejność.
+                </CardDescription>
+              </div>
+              <CardAction>
+                <ExercisePicker onAddExercise={handleAddExercise} />
+              </CardAction>
+            </div>
           </CardHeader>
           <CardContent>
             <WorkoutExercisesList fields={fields} remove={remove} />
           </CardContent>
         </Card>
 
-        {/* ACTIONS */}
         <div className="self-end flex gap-3">
           <Link href="/dashboard/workouts">
-            <Button variant="secondary" type="button">
-              <ArrowLeft className="mr-2 h-4 w-4" />
+            <Button variant="outline" type="button" disabled={isSaving}>
               Anuluj
             </Button>
           </Link>
 
-          <Button disabled={isPending} type="submit">
-            {isPending ? (
+          <Button disabled={isSaving} type="submit" className="cursor-pointer">
+            {isSaving ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
               <Save className="mr-2 h-4 w-4" />
             )}
-            {isPending ? "Zapisywanie..." : "Zapisz szablon"}
+            {isSaving
+              ? "Zapisywanie..."
+              : isEditMode
+                ? "Zapisz zmiany"
+                : "Utwórz szablon"}
           </Button>
         </div>
       </form>

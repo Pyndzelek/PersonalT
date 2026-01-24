@@ -6,7 +6,7 @@ export const workoutTemplateSelectSchema = createSelectSchema(workoutTemplate);
 
 export const workoutTemplateInsertSchema = createInsertSchema(workoutTemplate, {
   title: (schema) => schema.min(1, "Tytuł jest wymagany").max(255),
-  description: (schema) => schema.optional(),
+  description: (schema) => schema.optional().nullable(),
 }).omit({
   id: true,
   trainerId: true,
@@ -14,21 +14,18 @@ export const workoutTemplateInsertSchema = createInsertSchema(workoutTemplate, {
   updatedAt: true,
 });
 
-// --- TEMPLATE EXERCISES ---
-
-export const workoutTemplateExerciseSelectSchema = createSelectSchema(
-  workoutTemplateExercise,
-);
-
-// Schema for a single exercise row within a template
-export const workoutTemplateExerciseInsertSchema = createInsertSchema(
+export const workoutTemplateExerciseSchema = createInsertSchema(
   workoutTemplateExercise,
   {
-    sets: (schema) => schema.min(1, "Serie są wymagane").default(3),
+    sets: (schema) => z.coerce.number().int().min(1).default(3),
     reps: (schema) => schema.min(1, "Powtórzenia są wymagane"),
-    weight: (schema) => schema.optional().nullable(),
-    restSeconds: (schema) => schema.optional().nullable(),
-    rir: (schema) => schema.optional().nullable(),
+
+    weight: (schema) => z.coerce.number().nonnegative().optional().nullable(),
+
+    restSeconds: (schema) =>
+      z.coerce.number().int().nonnegative().optional().nullable(),
+    rir: (schema) =>
+      z.coerce.number().int().nonnegative().optional().nullable(),
     tempo: (schema) => schema.optional().nullable(),
     notes: (schema) => schema.optional().nullable(),
   },
@@ -42,32 +39,26 @@ export const workoutTemplateExerciseInsertSchema = createInsertSchema(
     exerciseId: z.string().uuid(),
   });
 
-// API SCHEMAS
-
 // POST /api/workouts
 export const createWorkoutTemplateSchema = workoutTemplateInsertSchema.extend({
   exercises: z
-    .array(
-      workoutTemplateExerciseInsertSchema,
-      "Musisz dodać co najmniej jedno ćwiczenie",
-    )
-    .min(1),
+    .array(workoutTemplateExerciseSchema)
+    .min(1, "Musisz dodać co najmniej jedno ćwiczenie"),
 });
 
 // PATCH /api/workouts/:id
-export const updateWorkoutTemplateSchema =
-  createWorkoutTemplateSchema.partial();
+export const updateWorkoutTemplateSchema = z.object({
+  title: z.string().min(1).max(255).optional(),
+  description: z.string().optional().nullable(),
+  exercises: z.array(workoutTemplateExerciseSchema).optional(),
+});
 
-// TEMPLATE Workout types
+//  TYPES
 export type WorkoutTemplate = z.infer<typeof workoutTemplateSelectSchema>;
-export type ExerciseTemplate = z.infer<
-  typeof workoutTemplateExerciseSelectSchema
->;
-
-//Those are sent from fronted to backend
 export type NewWorkoutTemplatePayload = z.infer<
   typeof createWorkoutTemplateSchema
 >;
-export type NewTemplateExercisePayload = z.infer<
-  typeof workoutTemplateExerciseInsertSchema
+export type UpdateWorkoutTemplatePayload = z.infer<
+  typeof updateWorkoutTemplateSchema
 >;
+export type ExerciseRowPayload = z.infer<typeof workoutTemplateExerciseSchema>;

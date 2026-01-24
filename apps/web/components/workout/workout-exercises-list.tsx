@@ -24,7 +24,6 @@ export function WorkoutExercisesList({
   fields,
   remove,
 }: WorkoutExercisesListProps) {
-  // 1. Destructure formState to access errors
   const {
     control,
     formState: { errors },
