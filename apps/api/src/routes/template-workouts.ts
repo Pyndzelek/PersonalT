@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, sql } from "drizzle-orm";
 
 import { db } from "@repo/db/client";
 import { workoutTemplate, workoutTemplateExercise } from "@repo/db/schemas";
@@ -20,20 +20,29 @@ type AuthEnv = {
 
 export const workoutTemplatesRoute = new Hono<AuthEnv>()
 
-  // ALL TEMPLATES
+  // ALL TEMPLATES with Exercise Count
   .get("/", async (c) => {
     const user = c.get("user");
 
-    const data = await db.query.workoutTemplate.findMany({
-      where: (wt, { eq }) => eq(wt.trainerId, user.id),
-      orderBy: [desc(workoutTemplate.createdAt)],
-      with: {
-        // count of exercises in each template
-        exercises: {
-          limit: 1,
-        },
-      },
-    });
+    const data = await db
+      .select({
+        id: workoutTemplate.id,
+        title: workoutTemplate.title,
+        description: workoutTemplate.description,
+        createdAt: workoutTemplate.createdAt,
+        updatedAt: workoutTemplate.updatedAt,
+
+        exerciseCount:
+          sql<number>`count(${workoutTemplateExercise.id})`.mapWith(Number),
+      })
+      .from(workoutTemplate)
+      .leftJoin(
+        workoutTemplateExercise,
+        eq(workoutTemplate.id, workoutTemplateExercise.templateId),
+      )
+      .where(eq(workoutTemplate.trainerId, user.id))
+      .groupBy(workoutTemplate.id)
+      .orderBy(desc(workoutTemplate.createdAt));
 
     return c.json(data);
   })
