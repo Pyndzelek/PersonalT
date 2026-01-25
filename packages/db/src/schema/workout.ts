@@ -91,7 +91,7 @@ export const workoutTemplateExercise = pgTable("workout_template_exercise", {
     .references(() => workoutTemplate.id, { onDelete: "cascade" }),
   exerciseId: text("exercise_id")
     .notNull()
-    .references(() => exercise.id, { onDelete: "restrict" }),
+    .references(() => exercise.id, { onDelete: "cascade" }),
 
   orderIndex: integer("order_index").notNull(),
 
