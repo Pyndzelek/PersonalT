@@ -8,7 +8,6 @@ import {
   pgEnum,
   jsonb,
   index,
-  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { user } from "./auth";
@@ -60,6 +59,51 @@ export const exercise = pgTable(
   }),
 );
 
+// WORKOUT TEMPLATES
+
+export const workoutTemplate = pgTable(
+  "workout_template",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    trainerId: text("trainer_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+
+    title: text("title").notNull(),
+    description: text("description"),
+
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    trainerIdx: index("wt_trainer_idx").on(t.trainerId),
+  }),
+);
+
+export const workoutTemplateExercise = pgTable("workout_template_exercise", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  templateId: text("template_id")
+    .notNull()
+    .references(() => workoutTemplate.id, { onDelete: "cascade" }),
+  exerciseId: text("exercise_id")
+    .notNull()
+    .references(() => exercise.id, { onDelete: "cascade" }),
+
+  orderIndex: integer("order_index").notNull(),
+
+  sets: integer("sets").notNull().default(3),
+  reps: text("reps").notNull(),
+  weight: decimal("weight", { precision: 10, scale: 2 }),
+  tempo: text("tempo"),
+  restSeconds: integer("rest_seconds"),
+  rir: integer("rir"),
+  notes: text("notes"),
+});
+
 // WORKOUT PLANS AND WORKOUTS
 
 export const workoutPlan = pgTable(
@@ -75,7 +119,6 @@ export const workoutPlan = pgTable(
     title: text("title").notNull(),
     description: text("description"),
     durationWeeks: integer("duration_weeks").notNull().default(8),
-    isTemplate: boolean("is_template").notNull().default(true),
     isArchived: boolean("is_archived").notNull().default(false),
 
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -98,7 +141,6 @@ export const workout = pgTable(
 
     title: text("title").notNull(),
     description: text("description"),
-    dayOfWeek: integer("day_of_week"),
     orderIndex: integer("order_index").notNull(),
 
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -202,6 +244,7 @@ export const userRelations = relations(user, ({ one, many }) => ({
   clients: many(user, { relationName: "trainer_client" }),
 
   workoutPlans: many(workoutPlan),
+  workoutTemplates: many(workoutTemplate),
   assignedPlans: many(clientWorkoutPlan, {
     relationName: "assigned_to_client",
   }),
@@ -210,6 +253,31 @@ export const userRelations = relations(user, ({ one, many }) => ({
   sentMessages: many(message, { relationName: "sent_msgs" }),
   receivedMessages: many(message, { relationName: "received_msgs" }),
 }));
+
+export const workoutTemplateRelations = relations(
+  workoutTemplate,
+  ({ one, many }) => ({
+    trainer: one(user, {
+      fields: [workoutTemplate.trainerId],
+      references: [user.id],
+    }),
+    exercises: many(workoutTemplateExercise),
+  }),
+);
+
+export const workoutTemplateExerciseRelations = relations(
+  workoutTemplateExercise,
+  ({ one }) => ({
+    template: one(workoutTemplate, {
+      fields: [workoutTemplateExercise.templateId],
+      references: [workoutTemplate.id],
+    }),
+    exercise: one(exercise, {
+      fields: [workoutTemplateExercise.exerciseId],
+      references: [exercise.id],
+    }),
+  }),
+);
 
 export const workoutPlanRelations = relations(workoutPlan, ({ one, many }) => ({
   trainer: one(user, {

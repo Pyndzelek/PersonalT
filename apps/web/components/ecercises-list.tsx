@@ -110,7 +110,7 @@ export default function ExercisesList() {
           >
             <CardHeader>
               <div className="flex justify-between items-start gap-2">
-                <Badge variant="secondary" className="mb-2 capitalize">
+                <Badge variant="secondary" className="mb-2 ">
                   {getMuscleLabel(
                     Array.isArray(exercise.primaryMuscleGroup)
                       ? exercise.primaryMuscleGroup[0]

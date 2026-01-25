@@ -1,4 +1,10 @@
-import { LayoutDashboard, Users, Dumbbell, Sheet } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Dumbbell,
+  Sheet,
+  ChartLine,
+} from "lucide-react";
 import NavLink from "@/components/navlink";
 import SignOutButton from "./auth/sign-out-button";
 
@@ -19,8 +25,13 @@ const navItems = [
     icon: Dumbbell,
   },
   {
+    href: "/dashboard/workouts",
+    label: "Treningi",
+    icon: ChartLine,
+  },
+  {
     href: "/dashboard/workout-plans",
-    label: "Kreator Planów",
+    label: "Plany treningowe",
     icon: Sheet,
   },
 ];

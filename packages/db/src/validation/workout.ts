@@ -6,6 +6,8 @@ import {
   workoutExercise,
   clientWorkoutPlan,
   workoutCompletion,
+  workoutTemplate,
+  workoutTemplateExercise,
 } from "../schema/workout";
 import { z } from "zod";
 
@@ -71,6 +73,8 @@ export const workoutExerciseInsertSchema = createInsertSchema(workoutExercise, {
 }).omit({
   id: true,
   createdAt: true,
+  orderIndex: true,
+  workoutId: true,
 });
 
 // CLIENT ASSIGNMENTS

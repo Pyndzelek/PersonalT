@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { client } from "@/lib/client";
 import type { NewExercise, Exercise } from "@repo/db/validation";
 import { toast } from "sonner";
@@ -48,6 +53,38 @@ export function useExercise(id: string) {
     },
     enabled: !!id,
     staleTime: 1000 * 60 * 10,
+  });
+}
+
+export function useExercisesByIds(ids: string[]) {
+  const queryClient = useQueryClient();
+  return useQueries({
+    queries: ids.map((id) => ({
+      queryKey: exerciseKeys.detail(id),
+
+      //this will try to get data from the list query first instead of making a new request
+      placeholderData: () => {
+        const allExercises = queryClient.getQueryData<Exercise[]>(
+          exerciseKeys.lists(),
+        );
+        return allExercises?.find((ex) => ex.id === id);
+      },
+
+      queryFn: async () => {
+        const res = await client.api.exercises[":id"].$get({ param: { id } });
+        if (!res.ok) throw new Error("Failed to fetch exercise");
+
+        const rawData = await res.json();
+
+        return {
+          ...rawData,
+          createdAt: new Date(rawData.createdAt),
+          updatedAt: new Date(rawData.updatedAt),
+        } as Exercise;
+      },
+      enabled: !!id,
+      staleTime: 1000 * 60 * 30,
+    })),
   });
 }
 
