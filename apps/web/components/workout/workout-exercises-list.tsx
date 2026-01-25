@@ -1,6 +1,13 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  DropResult,
+} from "@hello-pangea/dnd";
 import { GripVertical, Trash2, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,23 +21,40 @@ import {
 import type { NewWorkoutTemplatePayload } from "@repo/db/validation";
 import { useExercisesByIds } from "@/hooks/use-exercise";
 import type { FieldArrayWithId, UseFieldArrayRemove } from "react-hook-form";
+import { cn } from "@/lib/utils";
 
 interface WorkoutExercisesListProps {
   fields: FieldArrayWithId<NewWorkoutTemplatePayload, "exercises", "id">[];
   remove: UseFieldArrayRemove;
+  move: (from: number, to: number) => void;
 }
 
 export function WorkoutExercisesList({
   fields,
   remove,
+  move,
 }: WorkoutExercisesListProps) {
   const {
     control,
     formState: { errors },
   } = useFormContext<NewWorkoutTemplatePayload>();
 
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    const animation = requestAnimationFrame(() => setEnabled(true));
+    return () => {
+      cancelAnimationFrame(animation);
+      setEnabled(false);
+    };
+  }, []);
+
   const exerciseIds = fields.map((field) => field.exerciseId);
   const exerciseQueries = useExercisesByIds(exerciseIds);
+
+  const onDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+    move(result.source.index, result.destination.index);
+  };
 
   if (fields.length === 0) {
     const hasError = !!errors.exercises;
@@ -68,95 +92,135 @@ export function WorkoutExercisesList({
     );
   }
 
+  if (!enabled) return null;
+
   return (
-    <div className="space-y-4">
-      {fields.map((field, index) => {
-        const {
-          data: exerciseDetails,
-          isLoading,
-          isError,
-        } = exerciseQueries[index] || {};
-
-        return (
+    <DragDropContext onDragEnd={onDragEnd}>
+      <Droppable droppableId="workout-exercises-list">
+        {(provided) => (
           <div
-            key={field.id}
-            className="items-center grid grid-cols-3 rounded-lg border p-4 shadow-sm transition hover:shadow-md"
+            {...provided.droppableProps}
+            ref={provided.innerRef}
+            className="flex flex-col"
           >
-            <div className="flex items-center">
-              <GripVertical className="justify-self-start h-5 w-5 mr-4 cursor-grab text-muted-foreground/50 hover:text-foreground" />
+            {fields.map((field, index) => {
+              const {
+                data: exerciseDetails,
+                isLoading,
+                isError,
+              } = exerciseQueries[index] || {};
 
-              <h4 className="justify-self-start font-semibold  tracking-tight flex  gap-2">
-                <span>{index + 1}.</span>
+              return (
+                <Draggable key={field.id} draggableId={field.id} index={index}>
+                  {(provided, snapshot) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.draggableProps}
+                      style={provided.draggableProps.style}
+                      className="mb-4 outline-none"
+                    >
+                      <div
+                        className={cn(
+                          "items-center grid grid-cols-3 rounded-lg border p-4 shadow-sm select-none bg-card",
+                          "transition-shadow duration-200",
+                          snapshot.isDragging
+                            ? "bg-muted shadow-xl border-primary/50 z-50 ring-1 ring-primary/20"
+                            : "hover:shadow-md",
+                        )}
+                      >
+                        <div className="flex items-center">
+                          <div
+                            {...provided.dragHandleProps}
+                            className="cursor-grab active:cursor-grabbing mr-4 p-1 rounded hover:bg-muted"
+                          >
+                            <GripVertical className="h-5 w-5 text-muted-foreground/50 hover:text-foreground" />
+                          </div>
 
-                {isLoading ? (
-                  <span className="flex items-center text-muted-foreground">
-                    <Loader2 className="mr-2 h-3 w-3 animate-spin" />
-                    Ładowanie...
-                  </span>
-                ) : isError || !exerciseDetails ? (
-                  <span className="flex items-center text-destructive">
-                    <AlertCircle className="mr-2 h-3 w-3" />
-                    Nie znaleziono ćwiczenia
-                  </span>
-                ) : (
-                  exerciseDetails.title
-                )}
-              </h4>
-            </div>
+                          <h4 className="justify-self-start font-semibold  tracking-tight flex  gap-2 items-center">
+                            <span>{index + 1}.</span>
+                            {isLoading ? (
+                              <span className="flex items-center text-muted-foreground text-sm">
+                                <Loader2 className="mr-2 h-3 w-3 animate-spin" />
+                                ...
+                              </span>
+                            ) : isError || !exerciseDetails ? (
+                              <span className="flex items-center text-destructive text-sm">
+                                <AlertCircle className="mr-2 h-3 w-3" />
+                                Błąd
+                              </span>
+                            ) : (
+                              <span className="truncate">
+                                {exerciseDetails.title}
+                              </span>
+                            )}
+                          </h4>
+                        </div>
 
-            <div className="justify-self-start grid grid-cols-2 gap-4">
-              <FormField
-                control={control}
-                name={`exercises.${index}.sets`}
-                render={({ field }) => (
-                  <FormItem className="-space-y-1">
-                    <FormLabel className="text-xs text-muted-foreground">
-                      Serie
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        className="h-8 bg-muted/20"
-                        {...field}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          field.onChange(value === "" ? "" : Number(value));
-                        }}
-                        value={field.value === 0 ? "" : field.value}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                        <div className="justify-self-start grid grid-cols-2 gap-4">
+                          <FormField
+                            control={control}
+                            name={`exercises.${index}.sets`}
+                            render={({ field }) => (
+                              <FormItem className="-space-y-1">
+                                <FormLabel className="text-xs text-muted-foreground">
+                                  Serie
+                                </FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="number"
+                                    className="h-8 bg-muted/20"
+                                    {...field}
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      field.onChange(
+                                        value === "" ? "" : Number(value),
+                                      );
+                                    }}
+                                    value={field.value === 0 ? "" : field.value}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={control}
+                            name={`exercises.${index}.reps`}
+                            render={({ field }) => (
+                              <FormItem className="-space-y-1">
+                                <FormLabel className="text-xs text-muted-foreground">
+                                  Powt.
+                                </FormLabel>
+                                <FormControl>
+                                  <Input
+                                    className="h-8 bg-muted/20"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
 
-              <FormField
-                control={control}
-                name={`exercises.${index}.reps`}
-                render={({ field }) => (
-                  <FormItem className="-space-y-1">
-                    <FormLabel className="text-xs text-muted-foreground">
-                      Powt.
-                    </FormLabel>
-                    <FormControl>
-                      <Input className="h-8 bg-muted/20" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="justify-self-end h-8 w-8 text-muted-foreground hover:text-destructive  "
-              onClick={() => remove(index)}
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="justify-self-end h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={() => remove(index)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </Draggable>
+              );
+            })}
+            {provided.placeholder}
           </div>
-        );
-      })}
-    </div>
+        )}
+      </Droppable>
+    </DragDropContext>
   );
 }

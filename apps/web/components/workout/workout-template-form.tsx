@@ -167,7 +167,7 @@ export default function WorkoutTemplateForm({
             </div>
           </CardHeader>
           <CardContent>
-            <WorkoutExercisesList fields={fields} remove={remove} />
+            <WorkoutExercisesList fields={fields} remove={remove} move={move} />
           </CardContent>
         </Card>
 

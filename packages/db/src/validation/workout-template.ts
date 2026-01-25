@@ -17,7 +17,8 @@ export const workoutTemplateInsertSchema = createInsertSchema(workoutTemplate, {
 export const workoutTemplateExerciseSchema = createInsertSchema(
   workoutTemplateExercise,
   {
-    sets: (schema) => z.coerce.number().int().min(1).default(3),
+    sets: (schema) =>
+      z.coerce.number().int().min(1, "Serie są wymagane").default(3),
     reps: (schema) => schema.min(1, "Powtórzenia są wymagane"),
 
     weight: (schema) => z.coerce.number().nonnegative().optional().nullable(),
