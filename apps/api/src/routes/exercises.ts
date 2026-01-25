@@ -1,13 +1,12 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, asc } from "drizzle-orm";
 
 import { db } from "@repo/db/client";
 import { exercise, muscleGroupEnum } from "@repo/db/schemas";
 import {
   exerciseInsertSchema,
   exerciseUpdateSchema,
-  type Exercise,
 } from "@repo/db/validation";
 
 import { auth } from "../lib/auth";
@@ -28,7 +27,7 @@ export const exercisesRoute = new Hono<AuthEnv>()
     const data = await db.query.exercise.findMany({
       where: (ex, { eq, and }) =>
         and(eq(ex.trainerId, user.id), eq(ex.isArchived, false)),
-      orderBy: [desc(exercise.createdAt)],
+      orderBy: [asc(exercise.createdAt)],
     });
 
     return c.json(data);
