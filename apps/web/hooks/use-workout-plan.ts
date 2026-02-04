@@ -1,6 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/lib/client";
-import type { CreateWorkoutPlan, WorkoutPlan } from "@repo/db/validation";
+import type {
+  CreateWorkoutPlan,
+  WorkoutPlan,
+  WorkoutPlanDetail,
+  WorkoutPlanListItem,
+} from "@repo/db/validation";
 import { toast } from "sonner";
 
 const workoutPlanKeys = {
@@ -28,7 +33,7 @@ export function useWorkoutPlans() {
           startDate: new Date(cp.startDate),
           endDate: cp.endDate ? new Date(cp.endDate) : null,
         })),
-      }));
+      })) as WorkoutPlanListItem[];
     },
     staleTime: 1000 * 60 * 5,
   });
@@ -49,12 +54,22 @@ export function useWorkoutPlan(id: string) {
         ...rawData,
         createdAt: new Date(rawData.createdAt),
         updatedAt: new Date(rawData.updatedAt),
-        clientPlans: rawData.activeAssignments?.map((cp: any) => ({
+        workouts: rawData.workouts?.map((workout: any) => ({
+          ...workout,
+          createdAt: new Date(workout.createdAt),
+          updatedAt: new Date(workout.updatedAt),
+          exercises: workout.exercises?.map((we: any) => ({
+            ...we,
+            createdAt: new Date(we.createdAt),
+            updatedAt: new Date(we.updatedAt),
+          })),
+        })),
+        assignedClient: rawData.activeAssignments?.map((cp: any) => ({
           ...cp,
           startDate: new Date(cp.startDate),
           endDate: cp.endDate ? new Date(cp.endDate) : null,
         })),
-      };
+      } as WorkoutPlanDetail;
     },
     enabled: !!id,
     staleTime: 1000 * 60 * 10,

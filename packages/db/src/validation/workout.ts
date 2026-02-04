@@ -161,3 +161,39 @@ export type WorkoutExerciseInput = z.infer<typeof workoutExerciseInputSchema>;
 
 export type WorkoutPlanForm = z.infer<typeof workoutPlanFormSchema>;
 export type CreateWorkoutPlan = z.infer<typeof createWorkoutPlanSchema>;
+
+// --- API RESPONSE TYPES ---
+export type WorkoutPlanListItem = WorkoutPlan & {
+  assignedClient: {
+    startDate: Date;
+    endDate: Date | null;
+    client: {
+      id: string;
+      name: string;
+      image: string | null;
+    };
+  }[];
+};
+
+export type WorkoutPlanDetail = WorkoutPlan & {
+  assignedClient: {
+    startDate: Date;
+    endDate: Date | null;
+    client: {
+      id: string;
+      name: string;
+      email: string;
+      image: string | null;
+    };
+  }[];
+  workouts: (Workout & {
+    exercises: (WorkoutExercise & {
+      exercise: {
+        id: string;
+        title: string;
+        videoUrl: string | null;
+        primaryMuscleGroup: string | null;
+      };
+    })[];
+  })[];
+};

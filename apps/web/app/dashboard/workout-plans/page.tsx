@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import ClientsWorkoutPlansList from "@/components/workout-plan/clients-workout-plans-list";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
@@ -6,6 +7,7 @@ export default function WorkoutPlansPage() {
   return (
     <div className="flex flex-col gap-8 p-10">
       <Header />
+      <ClientsWorkoutPlansList />
     </div>
   );
 }
