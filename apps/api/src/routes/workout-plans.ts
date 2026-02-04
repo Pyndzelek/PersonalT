@@ -1,0 +1,186 @@
+import { Hono } from "hono";
+import { zValidator } from "@hono/zod-validator";
+import { eq, and, desc, sql } from "drizzle-orm";
+
+import { db } from "@repo/db/client";
+import {
+  workoutPlan,
+  clientWorkoutPlan,
+  workout,
+  workoutExercise,
+} from "@repo/db/schemas";
+import { createWorkoutPlanSchema } from "@repo/db/validation";
+
+import { auth } from "../lib/auth";
+
+type AuthEnv = {
+  Variables: {
+    user: typeof auth.$Infer.Session.user;
+    session: typeof auth.$Infer.Session.session;
+  };
+};
+
+export const workoutPlansRoute = new Hono<AuthEnv>()
+
+  /**
+     all workout plans created by the logged-in trainer.
+   */
+  .get("/", async (c) => {
+    const user = c.get("user");
+
+    try {
+      const plans = await db.query.workoutPlan.findMany({
+        where: (wp, { eq, and }) =>
+          and(eq(wp.trainerId, user.id), eq(wp.isArchived, false)),
+        orderBy: [desc(workoutPlan.createdAt)],
+        with: {
+          activeAssignments: {
+            with: {
+              client: {
+                columns: {
+                  id: true,
+                  name: true,
+                  image: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      return c.json(plans);
+    } catch (err) {
+      console.error("Fetch plans error:", err);
+      return c.json({ error: "Failed to fetch workout plans" }, 500);
+    }
+  })
+
+  /**
+   Get full details of a specific workout plan (including workouts and exercises).
+   */
+  .get("/:id", async (c) => {
+    const user = c.get("user");
+    const id = c.req.param("id");
+
+    try {
+      const plan = await db.query.workoutPlan.findFirst({
+        where: (wp, { eq, and }) =>
+          and(eq(wp.id, id), eq(wp.trainerId, user.id)),
+        with: {
+          workouts: {
+            orderBy: (w, { asc }) => [asc(w.orderIndex)],
+            with: {
+              exercises: {
+                orderBy: (we, { asc }) => [asc(we.orderIndex)],
+                with: {
+                  exercise: {
+                    columns: {
+                      id: true,
+                      title: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+          activeAssignments: {
+            with: {
+              client: {
+                columns: { id: true, name: true, email: true },
+              },
+            },
+          },
+        },
+      });
+
+      if (!plan) {
+        return c.json({ error: "Workout plan not found" }, 404);
+      }
+
+      return c.json(plan);
+    } catch (err) {
+      console.error("Fetch plan details error:", err);
+      return c.json({ error: "Failed to fetch plan details" }, 500);
+    }
+  })
+
+  /**
+   Create a new workout plan with all nested workouts and exercises in a single transaction.
+   */
+  .post("/", zValidator("json", createWorkoutPlanSchema), async (c) => {
+    const user = c.get("user");
+    const { clientId, plan, startDate, endDate } = c.req.valid("json");
+
+    try {
+      //transaction to ensure all data is saved together or not at all
+      const result = await db.transaction(async (tx) => {
+        // 1. Create the Master Plan Record
+        const [newPlan] = await tx
+          .insert(workoutPlan)
+          .values({
+            trainerId: user.id,
+            title: plan.title,
+            description: plan.description,
+            durationWeeks: plan.durationWeeks,
+          })
+          .returning();
+
+        // 2. Create Workouts and their Exercises
+        if (plan.workouts && plan.workouts.length > 0) {
+          for (const workoutData of plan.workouts) {
+            // Destructure to remove 'tempId' which is frontend-only
+            const { tempId, exercises, ...cleanWorkoutData } = workoutData;
+
+            const [newWorkout] = await tx
+              .insert(workout)
+              .values({
+                ...cleanWorkoutData,
+                workoutPlanId: newPlan.id,
+              })
+              .returning();
+
+            // Create Exercises for this Workout
+            if (exercises && exercises.length > 0) {
+              const exerciseRow = exercises.map((ex) => {
+                const { tempId: _t, ...cleanExerciseData } = ex;
+                return {
+                  ...cleanExerciseData,
+                  workoutId: newWorkout.id,
+                  // Ensure weight/reps are strings/numbers as DB expects
+                  weight: cleanExerciseData.weight
+                    ? String(cleanExerciseData.weight)
+                    : null,
+                };
+              });
+
+              await tx.insert(workoutExercise).values(exerciseRow);
+            }
+          }
+        }
+
+        // 3. Assign Plan to Client
+        await tx.insert(clientWorkoutPlan).values({
+          clientId: clientId,
+          trainerId: user.id,
+          workoutPlanId: newPlan.id,
+          startDate: startDate,
+          endDate: endDate || null,
+          isActive: false,
+        });
+
+        return newPlan;
+      });
+
+      return c.json(
+        { success: true, message: "Plan created successfully", id: result.id },
+        201,
+      );
+    } catch (err) {
+      console.error("Create plan error:", err);
+      // Differentiate between validation/constraint errors and server errors if needed
+      return c.json(
+        { error: "Failed to create workout plan. Please try again." },
+        500,
+      );
+    }
+  });

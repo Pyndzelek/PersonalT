@@ -5,6 +5,7 @@ import { authRoute } from "./routes/auth";
 import { exercisesRoute } from "./routes/exercises";
 import { authMiddleware } from "./lib/middleware";
 import { workoutTemplatesRoute } from "./routes/template-workouts";
+import { workoutPlansRoute } from "./routes/workout-plans";
 
 const app = new Hono();
 
@@ -28,12 +29,14 @@ app.use(
 // Protected Routes
 app.use("/api/exercises/*", authMiddleware);
 app.use("/api/template-workouts/*", authMiddleware);
+app.use("/api/workout-plans/*", authMiddleware);
 
 const routes = app
   .basePath("/api")
   .route("/auth", authRoute)
   .route("/exercises", exercisesRoute)
-  .route("/template-workouts", workoutTemplatesRoute);
+  .route("/template-workouts", workoutTemplatesRoute)
+  .route("/workout-plans", workoutPlansRoute);
 
 // Error Handling
 app.onError((err, c) => {
