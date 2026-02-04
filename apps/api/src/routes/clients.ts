@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, asc } from "drizzle-orm";
 import { db } from "@repo/db/client";
 import { user, clientWorkoutPlan } from "@repo/db/schemas";
 import { auth } from "../lib/auth";
@@ -18,7 +18,7 @@ export const clientsRoute = new Hono<AuthEnv>().get("/", async (c) => {
     const clients = await db.query.user.findMany({
       where: (u, { eq, and }) =>
         and(eq(u.trainerId, currentUser.id), eq(u.role, "client")),
-      orderBy: (u, { desc }) => [desc(u.createdAt)],
+      orderBy: (u, { asc }) => [asc(u.name)],
       columns: {
         id: true,
         name: true,
