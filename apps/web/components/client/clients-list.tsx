@@ -2,7 +2,8 @@
 
 import { useClients } from "@/hooks/use-clients";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Check, User } from "lucide-react";
+import { ArrowBigRightDash, ArrowRight, Check, User } from "lucide-react";
+import Link from "next/link";
 
 export function ClientList() {
   const { data: clients, isLoading } = useClients();
@@ -16,7 +17,7 @@ export function ClientList() {
       {clients?.map((c) => (
         <div
           key={c.id}
-          className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 transition cursor-pointer"
+          className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/50 hover:shadow-lg transition"
         >
           <div className="flex items-center gap-3">
             <Avatar>
@@ -31,18 +32,13 @@ export function ClientList() {
             </div>
           </div>
 
-          <div>
-            {c.activePlan ? (
-              <span className="inline-flex items-center text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">
-                <Check className="mr-1 h-3 w-3" />
-                {c.activePlan.title}
-              </span>
-            ) : (
-              <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md">
-                Brak planu
-              </span>
-            )}
-          </div>
+          <Link
+            href={`/dashboard/clients`}
+            className="text-sm  hover:underline flex items-center gap-1 text-muted-foreground hover:text-green-400"
+          >
+            Szczegóły
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       ))}
     </div>
