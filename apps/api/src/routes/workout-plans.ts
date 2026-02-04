@@ -114,6 +114,21 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
     try {
       //transaction to ensure all data is saved together or not at all
       const result = await db.transaction(async (tx) => {
+        // STEP 0: ENFORCE "ONE ACTIVE PLAN" RULE
+        // Deactivate any existing active plans for this client immediately.
+        await tx
+          .update(clientWorkoutPlan)
+          .set({
+            isActive: false,
+            endDate: new Date(),
+          })
+          .where(
+            and(
+              eq(clientWorkoutPlan.clientId, clientId),
+              eq(clientWorkoutPlan.isActive, true),
+            ),
+          );
+
         // 1. Create the Master Plan Record
         const [newPlan] = await tx
           .insert(workoutPlan)
@@ -165,7 +180,7 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
           workoutPlanId: newPlan.id,
           startDate: startDate,
           endDate: endDate || null,
-          isActive: false,
+          isActive: true,
         });
 
         return newPlan;

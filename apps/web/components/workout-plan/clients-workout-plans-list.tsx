@@ -2,7 +2,7 @@
 
 import { useClients } from "@/hooks/use-clients";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Check, User } from "lucide-react";
+import { Check, User, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../ui/button";
 
@@ -15,10 +15,10 @@ export default function ClientsWorkoutPlansList() {
 
   return (
     <div className="grid gap-2">
-      {clients?.map((c) => (
+      {clients.map((c) => (
         <div
           key={c.id}
-          className="flex items-center justify-between p-3 border rounded-lg"
+          className="flex items-center justify-between p-3 border rounded-lg bg-card hover:bg-accent/10 transition-colors"
         >
           <div className="flex items-center gap-3">
             <Avatar>
@@ -27,9 +27,12 @@ export default function ClientsWorkoutPlansList() {
                 <User className="h-4 w-4" />
               </AvatarFallback>
             </Avatar>
-            <div>
+
+            <Link href={`/dashboard/clients/${c.id}`}>
               <div className="flex items-center gap-2">
-                <p className="font-medium text-sm">{c.name}</p>
+                <p className="font-medium text-sm group-hover:text-amber-600">
+                  {c.name}
+                </p>
                 {!c.activePlan && (
                   <span className="text-xs text-destructive/80 bg-destructive/10 px-2 py-1 rounded-md">
                     Brak planu
@@ -37,18 +40,26 @@ export default function ClientsWorkoutPlansList() {
                 )}
               </div>
               <p className="text-xs text-muted-foreground">{c.email}</p>
-            </div>
+            </Link>
           </div>
 
           <div>
             {c.activePlan ? (
-              <span className="inline-flex items-center text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">
-                <Check className="mr-1 h-3 w-3" />
-                {c.activePlan.title}
-              </span>
+              <Link href={`/dashboard/workout-plans/${c.activePlan.id}`}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 text-emerald-600 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:text-emerald-700"
+                >
+                  <Check className="mr-1.5 h-3.5 w-3.5" />
+                  {c.activePlan.title}
+                </Button>
+              </Link>
             ) : (
-              <Link href={`/dashboard/clients/${c.id}`} className="text-sm">
-                <Button variant={"secondary"}>Stwórz plan</Button>
+              <Link href={`/dashboard/workout-plans/create/${c.id}`}>
+                <Button size="sm" variant="secondary" className="h-8">
+                  Stwórz plan <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
               </Link>
             )}
           </div>
