@@ -98,7 +98,9 @@ export function useCreateWorkoutPlan() {
       toast.success("Plan treningowy utworzony pomyślnie");
     },
     onError: (error) => {
-      toast.error(error.message);
+      toast.error(
+        error.cause?.toString() || "Błąd podczas tworzenia planu treningowego",
+      );
     },
   });
 }
