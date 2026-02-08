@@ -95,7 +95,7 @@ export const insertWorkoutExerciseSchema = createInsertSchema(workoutExercise, {
 // Step 1: Basic plan information
 export const workoutPlanBasicSchema = z.object({
   title: z.string().min(1, "Tytuł jest wymagany").max(200),
-  description: z.string().max(1000).optional(),
+  description: z.string().max(1000).min(1, "Opis jest wymagany"),
   durationWeeks: z.coerce
     .number()
     .int()

@@ -33,11 +33,10 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
 
   const methods = useForm<WorkoutPlanForm>({
     resolver: zodResolver(workoutPlanFormSchema) as any,
-    mode: "onChange",
+
     defaultValues: existingPlan || {
       title: "",
       description: "",
-      durationWeeks: 4,
       workouts: [],
     },
   });
@@ -72,19 +71,17 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
   const nextStep = async () => {
     let fieldsToValidate: Array<keyof WorkoutPlanForm> = [];
 
-    // // Step 1: Validate basic info fields
-    // if (currentStep === 1) {
-    //   fieldsToValidate = ["title", "description", "durationWeeks"];
-    // }
+    // Step 1: Validate basic info fields
+    if (currentStep === 1) {
+      fieldsToValidate = ["title", "description", "durationWeeks"];
+    }
     // // Step 2: Validate workouts array
     // else if (currentStep === 2) {
     //   fieldsToValidate = ["workouts"];
     // }
 
-    // // Trigger validation for current step
-    // const isValid = await methods.trigger(fieldsToValidate);
+    const isValid = await methods.trigger(fieldsToValidate);
 
-    const isValid = true;
     if (isValid) {
       setCurrentStep((prev) => Math.min(prev + 1, 3));
     }
@@ -100,9 +97,13 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
       <Header currentStep={currentStep} />
 
       <FormProvider {...methods}>
-        <form id="workout-plan-form" onSubmit={methods.handleSubmit(onSubmit)}>
+        <form
+          id="workout-plan-form"
+          onSubmit={methods.handleSubmit(onSubmit)}
+          className="flex-1 flex flex-col justify-between "
+        >
           {/* Form content */}
-          <div>
+          <div className="mt-10 mb-10 ">
             {currentStep === 1 && <StepBasicInfo />}
             {currentStep === 2 && <StepWorkouts />}
             {currentStep === 3 && <StepReview />}
@@ -131,26 +132,25 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
           </div>
         </form>
       </FormProvider>
+      {process.env.NODE_ENV === "development" && (
+        <details className="mt-4 p-4 bg-muted rounded-lg">
+          <summary className="cursor-pointer font-mono text-sm">
+            Form Debug Info
+          </summary>
+          <pre className="mt-2 text-xs overflow-auto">
+            {JSON.stringify(
+              {
+                values: methods.watch(),
+                errors: methods.formState.errors,
+                isValid: methods.formState.isValid,
+                isDirty: methods.formState.isDirty,
+              },
+              null,
+              2,
+            )}
+          </pre>
+        </details>
+      )}
     </div>
   );
 }
-
-//         {process.env.NODE_ENV === "development" && (
-//           <details className="mt-4 p-4 bg-muted rounded-lg">
-//             <summary className="cursor-pointer font-mono text-sm">
-//               Form Debug Info
-//             </summary>
-//             <pre className="mt-2 text-xs overflow-auto">
-//               {JSON.stringify(
-//                 {
-//                   values: methods.watch(),
-//                   errors: methods.formState.errors,
-//                   isValid: methods.formState.isValid,
-//                   isDirty: methods.formState.isDirty,
-//                 },
-//                 null,
-//                 2,
-//               )}
-//             </pre>
-//           </details>
-//         )}

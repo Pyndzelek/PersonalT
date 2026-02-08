@@ -52,13 +52,13 @@ function ProgressBar({ currentStep }: MultiStepProgressBarProps) {
 
 export default function Header({ currentStep }: { currentStep: number }) {
   return (
-    <div className="grid grid-cols-2 border-b items-center pb-6 ">
+    <div className="grid grid-cols-2 border-b items-center pb-3  mb-8">
       <div className="space-y-1">
         <h1 className="text-4xl font-bold tracking-tight">
           Kreator Planu Treningowego
         </h1>
         <p className="text-muted-foreground">
-          Utwórz spersonalizowany plan treningowy dla swojego klienta
+          Utwórz spersonalizowany plan treningowy dla swojego PODOPIECZNEGO
         </p>
       </div>
 
