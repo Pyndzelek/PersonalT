@@ -46,11 +46,11 @@ export default function WorkoutsList({
   };
 
   return (
-    <div className="flex flex-col h-full bg-muted/10 p-3 justify-between">
+    <div className="flex flex-col h-full bg-muted/10 pt-6 px-4 pb-3 justify-between rounded-xl border py-6 shadow-sm">
       {/* Header with Actions */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between border-b pb-2">
-          <h3 className="font-semibold text-md">Treningi</h3>
+          <h3 className="font-semibold text-xl">Treningi</h3>
           <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
             {fields.length}
           </span>
@@ -58,7 +58,7 @@ export default function WorkoutsList({
 
         {/* Scrollable List */}
         <ScrollArea className="flex-1">
-          <div className="p-3 space-y-2">
+          <div className="space-y-2">
             {fields.map((field, index) => {
               // Watch the title real-time as user types in the editor
               const watchedTitle = watch(`workouts.${index}.title`);
@@ -70,9 +70,9 @@ export default function WorkoutsList({
                   key={field.id}
                   onClick={() => onSelect(index)}
                   className={cn(
-                    "group relative flex items-center gap-3 p-3 rounded-md border cursor-pointer transition-all shadow-sm select-none",
+                    "group relative flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all shadow-sm select-none",
                     selectedWorkoutIndex === index
-                      ? "bg-background border-primary ring-1 ring-primary shadow-sm"
+                      ? "bg-gray-100 border-primary ring-primary shadow-sm"
                       : "bg-card hover:bg-accent/50 hover:border-primary/50",
                   )}
                 >
@@ -155,7 +155,7 @@ export default function WorkoutsList({
                 onClick={handleImportTemplate}
                 variant="outline"
                 size="sm"
-                className="w-full text-xs h-8 px-0"
+                className="w-full text-xs h-8 px-0 "
               >
                 <FileDown className="mr-1.5 h-3 w-3" /> Szablon
               </Button>

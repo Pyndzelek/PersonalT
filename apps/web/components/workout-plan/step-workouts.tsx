@@ -11,7 +11,7 @@ export default function StepWorkouts() {
 
   return (
     <div className="grid grid-cols-5 flex-1 w-full gap-4 pb-4">
-      <aside className="col-span-1 border-r">
+      <aside className="col-span-1 ">
         <WorkoutsList
           selectedWorkoutIndex={selectedWorkoutIndex}
           onSelect={setSelectedWorkoutIndex}
