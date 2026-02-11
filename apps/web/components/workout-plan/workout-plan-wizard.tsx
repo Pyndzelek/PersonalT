@@ -20,6 +20,7 @@ import StepWorkouts from "@/components/workout-plan/step-workouts";
 import StepReview from "@/components/workout-plan/step-review";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface WizardProps {
   clientId: string;
@@ -28,7 +29,7 @@ interface WizardProps {
 
 export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
   const router = useRouter();
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(2);
   const { mutate: createPlan, isPending } = useCreateWorkoutPlan();
 
   const methods = useForm<WorkoutPlanForm>({
@@ -72,15 +73,16 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
     let fieldsToValidate: Array<keyof WorkoutPlanForm> = [];
 
     // Step 1: Validate basic info fields
-    if (currentStep === 1) {
-      fieldsToValidate = ["title", "description", "durationWeeks"];
-    }
+    // if (currentStep === 1) {
+    //   fieldsToValidate = ["title", "description", "durationWeeks"];
+    // }
     // // Step 2: Validate workouts array
     // else if (currentStep === 2) {
     //   fieldsToValidate = ["workouts"];
     // }
 
-    const isValid = await methods.trigger(fieldsToValidate);
+    // const isValid = await methods.trigger(fieldsToValidate);
+    const isValid = true;
 
     if (isValid) {
       setCurrentStep((prev) => Math.min(prev + 1, 3));
@@ -92,7 +94,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col p-10 ">
+    <div className="h-full w-full flex flex-col p-5">
       {/* Progress Bar na górze */}
       <Header currentStep={currentStep} />
 
@@ -100,14 +102,12 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
         <form
           id="workout-plan-form"
           onSubmit={methods.handleSubmit(onSubmit)}
-          className="flex-1 flex flex-col justify-between "
+          className="flex-1 flex flex-col "
         >
           {/* Form content */}
-          <div className="mt-10 mb-10 ">
-            {currentStep === 1 && <StepBasicInfo />}
-            {currentStep === 2 && <StepWorkouts />}
-            {currentStep === 3 && <StepReview />}
-          </div>
+          {currentStep === 1 && <StepBasicInfo />}
+          {currentStep === 2 && <StepWorkouts />}
+          {currentStep === 3 && <StepReview />}
 
           {/* Navigation buttons */}
           <div className="flex justify-between items-center p-5 border-t">
@@ -130,27 +130,25 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
               </Button>
             )}
           </div>
+          <details className="mt-4 p-4 bg-muted rounded-lg">
+            <summary className="cursor-pointer font-mono text-sm">
+              Form Debug Info
+            </summary>
+            <pre className="mt-2 text-xs overflow-auto">
+              {JSON.stringify(
+                {
+                  values: methods.watch(),
+                  errors: methods.formState.errors,
+                  isValid: methods.formState.isValid,
+                  isDirty: methods.formState.isDirty,
+                },
+                null,
+                2,
+              )}
+            </pre>
+          </details>
         </form>
       </FormProvider>
-      {process.env.NODE_ENV === "development" && (
-        <details className="mt-4 p-4 bg-muted rounded-lg">
-          <summary className="cursor-pointer font-mono text-sm">
-            Form Debug Info
-          </summary>
-          <pre className="mt-2 text-xs overflow-auto">
-            {JSON.stringify(
-              {
-                values: methods.watch(),
-                errors: methods.formState.errors,
-                isValid: methods.formState.isValid,
-                isDirty: methods.formState.isDirty,
-              },
-              null,
-              2,
-            )}
-          </pre>
-        </details>
-      )}
     </div>
   );
 }

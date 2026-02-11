@@ -1,5 +1,6 @@
 import SignOutButton from "@/components/auth/sign-out-button";
 import UserInfo from "@/components/auth/user-info";
+import StepWorkouts from "@/components/workout-plan/step-workouts";
 
 export default function DashboardPage() {
   return (

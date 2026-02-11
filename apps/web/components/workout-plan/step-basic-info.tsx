@@ -109,8 +109,6 @@ export default function StepBasicInfo() {
                     })}
                   </SelectContent>
                 </Select>
-                {/* This was missing in your original code */}
-                <FormMessage />
               </FormItem>
             )}
           />
