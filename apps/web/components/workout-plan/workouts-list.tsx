@@ -14,17 +14,16 @@ import {
 import { WorkoutPlanForm } from "@repo/db/validation";
 
 interface WorkoutsListProps {
-  selectedIndex: number | null;
+  selectedWorkoutIndex: number | null;
   onSelect: (index: number) => void;
 }
 
 export default function WorkoutsList({
-  selectedIndex,
+  selectedWorkoutIndex,
   onSelect,
 }: WorkoutsListProps) {
   const { control, watch } = useFormContext<WorkoutPlanForm>();
 
-  // Manage the array of workouts
   const { fields, append, remove, move } = useFieldArray({
     control,
     name: "workouts",
@@ -41,9 +40,8 @@ export default function WorkoutsList({
     onSelect(fields.length);
   };
 
-  // Placeholder for template import logic
   const handleImportTemplate = () => {
-    // Logic to open template modal would go here
+    // Logic to open template modal  go here
     console.log("Open template modal");
   };
 
@@ -73,7 +71,7 @@ export default function WorkoutsList({
                   onClick={() => onSelect(index)}
                   className={cn(
                     "group relative flex items-center gap-3 p-3 rounded-md border cursor-pointer transition-all shadow-sm select-none",
-                    selectedIndex === index
+                    selectedWorkoutIndex === index
                       ? "bg-background border-primary ring-1 ring-primary shadow-sm"
                       : "bg-card hover:bg-accent/50 hover:border-primary/50",
                   )}
@@ -82,7 +80,7 @@ export default function WorkoutsList({
                   <GripVertical
                     className={cn(
                       "h-4 w-4 transition-colors",
-                      selectedIndex === index
+                      selectedWorkoutIndex === index
                         ? "text-primary/50"
                         : "text-muted-foreground/30",
                     )}
@@ -92,7 +90,7 @@ export default function WorkoutsList({
                     <p
                       className={cn(
                         "font-medium text-sm truncate transition-colors",
-                        selectedIndex === index
+                        selectedWorkoutIndex === index
                           ? "text-primary"
                           : "text-foreground",
                       )}
@@ -115,19 +113,19 @@ export default function WorkoutsList({
                     size="icon"
                     className={cn(
                       "h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity absolute right-2 top-1/2 -translate-y-1/2",
-                      selectedIndex === index && "opacity-100",
+                      selectedWorkoutIndex === index && "opacity-100",
                     )}
                     onClick={(e) => {
                       e.stopPropagation();
                       remove(index);
                       // Adjust selection if we deleted the active one
-                      if (selectedIndex === index) {
+                      if (selectedWorkoutIndex === index) {
                         onSelect(Math.max(0, index - 1));
                       } else if (
-                        selectedIndex !== null &&
-                        selectedIndex > index
+                        selectedWorkoutIndex !== null &&
+                        selectedWorkoutIndex > index
                       ) {
-                        onSelect(selectedIndex - 1);
+                        onSelect(selectedWorkoutIndex - 1);
                       }
                     }}
                   >

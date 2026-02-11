@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useFormContext, useFieldArray } from "react-hook-form";
 import { Plus, Search, Dumbbell, Loader2, Check } from "lucide-react";
 import {
   Sheet,
@@ -16,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { useExercises } from "@/hooks/use-exercise";
-import type { NewWorkoutTemplatePayload } from "@repo/db/validation";
 import { getMuscleLabel } from "@/lib/muscle-polish-language";
 
 interface ExercisePickerProps {
@@ -28,8 +26,6 @@ export function ExercisePicker({ onAddExercise }: ExercisePickerProps) {
   const [search, setSearch] = useState("");
 
   const { data: exercises, isLoading } = useExercises();
-
-  const { control } = useFormContext<NewWorkoutTemplatePayload>();
 
   const filteredExercises = exercises?.filter((ex) =>
     ex.title.toLowerCase().includes(search.toLowerCase()),

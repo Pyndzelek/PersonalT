@@ -138,7 +138,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
               {JSON.stringify(
                 {
                   values: methods.watch(),
-                  errors: methods.formState.errors,
+                  // errors: methods.formState.errors,
                   isValid: methods.formState.isValid,
                   isDirty: methods.formState.isDirty,
                 },

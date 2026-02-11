@@ -1,67 +1,59 @@
-import { useFieldArray, useFormContext } from "react-hook-form";
 import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "../ui/form";
-import { Input } from "../ui/input";
-import { Textarea } from "../ui/textarea";
-import { WorkoutPlanForm } from "@repo/db/validation";
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "../ui/card";
+import WorkoutBasicInfoForm from "./workout-basic-info-form";
+import { ExercisePicker } from "@/components/workout/exercise-picker";
 
-interface WorkoutsListProps {
-  selectedIndex: number | null;
+interface WorkoutEditorProps {
+  selectedWorkoutIndex: number | null;
 }
 
-export default function WorkoutEditor({ selectedIndex }: WorkoutsListProps) {
-  const { control, getValues } = useFormContext<WorkoutPlanForm>();
+export default function WorkoutEditor({
+  selectedWorkoutIndex,
+}: WorkoutEditorProps) {
+  if (selectedWorkoutIndex === null) {
+    return (
+      <div className="mx-auto">Wybierz trening z listy po lewej stronie</div>
+    );
+  }
 
-  if (selectedIndex === null) return <div>Wybierz trening z listy</div>;
-  //what to do to get the specyfic workout from the array here?
-  const workout =
-    selectedIndex !== null ? getValues(`workouts.${selectedIndex}`) : null;
-
-  if (!workout) return <div>Wybierz trening z listy</div>;
+  const handleAddExercise = (exerciseId: string) => {};
 
   return (
-    <div className="flex flex-col gap-6">
-      <FormField
-        control={control}
-        name={`workouts.${selectedIndex}.title`}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Nazwa treningu</FormLabel>
-            <FormControl>
-              <Input
-                placeholder="np. Trening Siłowy A - Klatka/Triceps"
-                className="bg-background "
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+    <div className="flex flex-col gap-5">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Informacje podstawowe</CardTitle>
+          <CardDescription className="-mt-1">
+            Wprowadź nazwę treningu, krótki opis celu treningowego, wskazówki
+            dla podopiecznego itp.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="-mt-2">
+          <WorkoutBasicInfoForm selectedWorkoutIndex={selectedWorkoutIndex} />
+        </CardContent>
+      </Card>
 
-      <FormField
-        control={control}
-        name={`workouts.${selectedIndex}.description`}
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Opis</FormLabel>
-            <FormControl>
-              <Textarea
-                placeholder="Krótki opis celu treningowego, wskazówki..."
-                className="min-h-25 bg-background "
-                {...field}
-                value={field.value || ""}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Ćwiczenia</CardTitle>
+          <CardDescription>
+            Dodaj ćwiczenia, przeciągnij, aby zmienić kolejność.
+          </CardDescription>
+
+          <CardAction>
+            <ExercisePicker onAddExercise={handleAddExercise} />
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          {/* <WorkoutExercisesList fields={fields} remove={remove} move={move} /> */}
+        </CardContent>
+      </Card>
     </div>
   );
 }
