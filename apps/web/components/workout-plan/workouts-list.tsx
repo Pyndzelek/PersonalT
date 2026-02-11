@@ -15,7 +15,7 @@ import { WorkoutPlanForm } from "@repo/db/validation";
 
 interface WorkoutsListProps {
   selectedWorkoutIndex: number | null;
-  onSelect: (index: number) => void;
+  onSelect: (index: number | null) => void;
 }
 
 export default function WorkoutsList({
@@ -38,6 +38,21 @@ export default function WorkoutsList({
     });
     // Automatically select the new workout
     onSelect(fields.length);
+  };
+
+  const handleDeleteWorkout = (index: number) => {
+    if (fields.length === 1) {
+      onSelect(null);
+      remove(index);
+      return;
+    }
+    remove(index);
+    // Adjust selection if we deleted the active one
+    if (selectedWorkoutIndex === index) {
+      onSelect(Math.max(0, index - 1));
+    } else if (selectedWorkoutIndex !== null && selectedWorkoutIndex > index) {
+      onSelect(selectedWorkoutIndex - 1);
+    }
   };
 
   const handleImportTemplate = () => {
@@ -117,16 +132,7 @@ export default function WorkoutsList({
                     )}
                     onClick={(e) => {
                       e.stopPropagation();
-                      remove(index);
-                      // Adjust selection if we deleted the active one
-                      if (selectedWorkoutIndex === index) {
-                        onSelect(Math.max(0, index - 1));
-                      } else if (
-                        selectedWorkoutIndex !== null &&
-                        selectedWorkoutIndex > index
-                      ) {
-                        onSelect(selectedWorkoutIndex - 1);
-                      }
+                      handleDeleteWorkout(index);
                     }}
                   >
                     <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive" />
