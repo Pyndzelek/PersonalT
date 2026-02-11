@@ -29,7 +29,7 @@ export default function WorkoutBasicInfoForm({
             <FormLabel>Nazwa treningu</FormLabel>
             <FormControl>
               <Input
-                placeholder="np. Trening Siłowy A - Klatka/Triceps"
+                placeholder="np. Push - Klatka/Triceps"
                 className="bg-background "
                 {...field}
               />

@@ -121,7 +121,7 @@ export const workoutExerciseInputSchema = z.object({
 // Step 2: Individual workout (title, description, array of exercises)
 export const workoutInputSchema = z.object({
   tempId: z.string().optional(), // Temporary ID for frontend management
-  title: z.string().min(1, "Workout title is required").max(200),
+  title: z.string().min(1, "Tytuł treningu jest wymagany").max(200),
   description: z.string().max(1000).optional(),
   orderIndex: z.coerce.number().int().min(0),
   exercises: z
