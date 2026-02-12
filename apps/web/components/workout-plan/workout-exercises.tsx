@@ -132,14 +132,14 @@ export default function WorkoutExercises({
                       >
                         <div
                           className={cn(
-                            "items-center grid grid-cols-3 rounded-lg border p-4 shadow-sm select-none bg-card",
+                            "items-center grid grid-cols-6 rounded-lg border p-4 shadow-sm select-none bg-card",
                             "transition-shadow duration-200",
                             snapshot.isDragging
                               ? "bg-muted shadow-xl border-primary/50 z-50 ring-1 ring-primary/20"
                               : "hover:shadow-md",
                           )}
                         >
-                          <div className="flex items-center">
+                          <div className="flex items-center col-span-2">
                             <div
                               {...provided.dragHandleProps}
                               className="cursor-grab active:cursor-grabbing mr-4 p-1 rounded hover:bg-muted"
@@ -167,14 +167,14 @@ export default function WorkoutExercises({
                             </h4>
                           </div>
 
-                          <div className=" grid grid-cols-3 gap-4">
+                          <div className=" grid grid-cols-6 col-span-3 gap-4">
                             <FormField
                               control={control}
                               name={`workouts.${selectedWorkoutIndex}.exercises.${index}.sets`}
                               render={({ field }) => (
                                 <FormItem className="-space-y-1">
                                   <FormLabel className="text-xs text-muted-foreground">
-                                    Serie
+                                    Serie*
                                   </FormLabel>
                                   <FormControl>
                                     <Input
@@ -200,7 +200,7 @@ export default function WorkoutExercises({
                               render={({ field }) => (
                                 <FormItem className="-space-y-1">
                                   <FormLabel className="text-xs text-muted-foreground">
-                                    Powt.
+                                    Powt.*
                                   </FormLabel>
                                   <FormControl>
                                     <Input
@@ -238,12 +238,83 @@ export default function WorkoutExercises({
                                 </FormItem>
                               )}
                             />
+                            <FormField
+                              control={control}
+                              name={`workouts.${selectedWorkoutIndex}.exercises.${index}.tempo`}
+                              render={({ field }) => (
+                                <FormItem className="-space-y-1">
+                                  <FormLabel className="text-xs text-muted-foreground">
+                                    Tempo
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      className="h-8 bg-muted/20"
+                                      {...field}
+                                      value={field.value ?? ""}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={control}
+                              name={`workouts.${selectedWorkoutIndex}.exercises.${index}.rir`}
+                              render={({ field }) => (
+                                <FormItem className="-space-y-1">
+                                  <FormLabel className="text-xs text-muted-foreground">
+                                    RIR
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type="number"
+                                      className="h-8 bg-muted/20"
+                                      {...field}
+                                      value={field.value ?? ""}
+                                      onChange={(event) => {
+                                        const value = event.target.value;
+                                        field.onChange(
+                                          value === "" ? null : Number(value),
+                                        );
+                                      }}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                            <FormField
+                              control={control}
+                              name={`workouts.${selectedWorkoutIndex}.exercises.${index}.restSeconds`}
+                              render={({ field }) => (
+                                <FormItem className="-space-y-1">
+                                  <FormLabel className="text-xs text-muted-foreground">
+                                    Przerwa(s)
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input
+                                      type="number"
+                                      className="h-8 bg-muted/20"
+                                      {...field}
+                                      value={field.value ?? ""}
+                                      onChange={(event) => {
+                                        const value = event.target.value;
+                                        field.onChange(
+                                          value === "" ? null : Number(value),
+                                        );
+                                      }}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
                           </div>
 
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="justify-self-end h-8 w-8 text-muted-foreground hover:text-destructive"
+                            className="col-span-1 justify-self-end h-8 w-8 text-muted-foreground hover:text-destructive"
                             onClick={() => remove(index)}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -277,7 +348,8 @@ function CardContainer({
       <CardHeader>
         <CardTitle className="text-lg">Ćwiczenia</CardTitle>
         <CardDescription>
-          Dodaj ćwiczenia, przeciągnij, aby zmienić kolejność.
+          Dodaj ćwiczenia, przeciągnij, aby zmienić kolejność. Puste pola
+          zostaną zignorowane.
         </CardDescription>
 
         <CardAction>

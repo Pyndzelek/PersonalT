@@ -108,7 +108,7 @@ export const workoutExerciseInputSchema = z.object({
   exerciseId: z.string().min(1, "Wybierz ćwiczenie"),
   tempId: z.string().optional(), // Temporary ID for frontend management
   orderIndex: z.coerce.number().int().min(0),
-  sets: z.coerce.number("Podaj liczbę").int().min(1).default(3),
+  sets: z.coerce.number("Podaj liczbę").int().min(1, "minimum 1").default(3),
   reps: z.string().min(1, "Wymagane").default("10"),
   weight: z.coerce.number().optional().nullable(), // Nullable for empty fields
   tempo: z.string().max(20).optional().nullable(),
