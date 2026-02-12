@@ -56,17 +56,17 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
       startDate: new Date(),
     };
 
-    createPlan(payload, {
-      onSuccess: () => {
-        router.push("/dashboard/workout-plans");
-      },
-      onError: (error) => {
-        console.error("Failed to create workout plan:", error);
-        toast.error(
-          "Nie udało się utworzyć planu treningowego. Spróbuj ponownie.",
-        );
-      },
-    });
+    // createPlan(payload, {
+    //   onSuccess: () => {
+    //     router.push("/dashboard/workout-plans");
+    //   },
+    //   onError: (error) => {
+    //     console.error("Failed to create workout plan:", error);
+    //     toast.error(
+    //       "Nie udało się utworzyć planu treningowego. Spróbuj ponownie.",
+    //     );
+    //   },
+    // });
   };
 
   const nextStep = async () => {
