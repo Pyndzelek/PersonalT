@@ -1,3 +1,4 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -17,7 +18,7 @@ export default function WorkoutEditor({
 }: WorkoutEditorProps) {
   if (selectedWorkoutIndex === null) {
     return (
-      <div className="mx-auto text-muted-foreground p-10">
+      <div className="w-full h-full flex flex-col items-center justify-center border-2 border-dashed rounded-xl text-muted-foreground">
         Wybierz trening z listy po lewej stronie
       </div>
     );
