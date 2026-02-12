@@ -90,7 +90,7 @@ export default function ListOfWorkouts({ workouts }: ListOfWorkoutsProps) {
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                  <TableRow>
                     <TableHead className="w-[40%] pl-6">Ćwiczenie</TableHead>
                     <TableHead className="text-center w-[10%]">Serie</TableHead>
                     <TableHead className="text-center w-[10%]">Powt.</TableHead>
@@ -142,25 +142,25 @@ export default function ListOfWorkouts({ workouts }: ListOfWorkoutsProps) {
                             </div>
                           </TableCell>
 
-                          <TableCell className="text-center align-top py-4 font-medium">
+                          <TableCell className="text-center align-center py-4 font-medium">
                             {ex.sets}
                           </TableCell>
-                          <TableCell className="text-center align-top py-4">
+                          <TableCell className="text-center align-center py-4">
                             <div className="flex items-center justify-center gap-1">
                               <Repeat className="h-3 w-3 text-muted-foreground" />
                               {ex.reps}
                             </div>
                           </TableCell>
-                          <TableCell className="text-center align-top py-4 text-muted-foreground text-sm">
+                          <TableCell className="text-center align-center py-4 text-muted-foreground text-sm">
                             {ex.weight ? `${ex.weight} kg` : "-"}
                           </TableCell>
-                          <TableCell className="text-center align-top py-4 text-muted-foreground text-sm">
+                          <TableCell className="text-center align-center py-4 text-muted-foreground text-sm">
                             {ex.tempo || "-"}
                           </TableCell>
-                          <TableCell className="text-center align-top py-4 text-muted-foreground text-sm">
+                          <TableCell className="text-center align-center py-4 text-muted-foreground text-sm">
                             {ex.rir ?? "-"}
                           </TableCell>
-                          <TableCell className="text-center align-top py-4 text-muted-foreground text-sm">
+                          <TableCell className="text-center align-center py-4 text-muted-foreground text-sm">
                             {ex.restSeconds ? `${ex.restSeconds}s` : "-"}
                           </TableCell>
                         </TableRow>
