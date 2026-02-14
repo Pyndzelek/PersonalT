@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 
 import {
-  createWorkoutPlanSchema,
   workoutPlanFormSchema,
   type CreateWorkoutPlan,
   type WorkoutPlanForm,
@@ -20,7 +19,8 @@ import StepWorkouts from "@/components/workout-plan/step-workouts";
 import StepReview from "@/components/workout-plan/step-review";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ArrowLeftIcon, ArrowRight, ArrowRightIcon } from "lucide-react";
 
 interface WizardProps {
   clientId: string;
@@ -94,7 +94,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
   };
 
   return (
-    <div className="h-full w-full flex flex-col p-5">
+    <div className="h-full flex flex-col pt-5 px-5 overflow-hidden">
       {/* Progress Bar na górze */}
       <Header currentStep={currentStep} />
 
@@ -102,27 +102,29 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
         <form
           id="workout-plan-form"
           onSubmit={methods.handleSubmit(onSubmit)}
-          className="flex-1 flex flex-col "
+          className="flex-1 flex flex-col  overflow-hidden"
         >
-          {/* Form content */}
-          {currentStep === 1 && <StepBasicInfo />}
-          {currentStep === 2 && <StepWorkouts />}
-          {currentStep === 3 && <StepReview />}
+          <div className="flex-1 overflow-y-auto -mx-1 px-1 my-5">
+            {currentStep === 1 && <StepBasicInfo />}
+            {currentStep === 2 && <StepWorkouts />}
+            {currentStep === 3 && <StepReview />}
+          </div>
 
           {/* Navigation buttons */}
-          <div className="flex justify-between items-center p-5 border-t">
+          <div className=" bg-background flex justify-between items-center p-5 border-t  ">
             <Button
               type="button"
               variant="outline"
               onClick={prevStep}
               disabled={currentStep === 1 || isPending}
             >
+              <ArrowLeftIcon className="h-4 w-4 mr-1" />
               Wróć
             </Button>
 
             {currentStep !== 3 ? (
               <Button type="button" onClick={nextStep}>
-                Dalej
+                Dalej <ArrowRightIcon className="ml-1 h-4 w-4" />
               </Button>
             ) : (
               <Button type="submit" disabled={isPending}>
@@ -130,7 +132,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
               </Button>
             )}
           </div>
-          <details className="mt-4 p-4 bg-muted rounded-lg">
+          {/* <details className="mt-4 p-4 bg-muted rounded-lg">
             <summary className="cursor-pointer font-mono text-sm">
               Form Debug Info
             </summary>
@@ -146,7 +148,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
                 2,
               )}
             </pre>
-          </details>
+          </details> */}
         </form>
       </FormProvider>
     </div>

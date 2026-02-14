@@ -61,7 +61,7 @@ export default function WorkoutsList({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-168 bg-muted/10 pt-6 px-4 pb-3 justify-between rounded-xl border py-6 shadow-sm">
+    <div className="flex flex-col min-h-full bg-muted/10 pt-6 px-4 pb-3 justify-between rounded-xl border py-6 shadow-sm ">
       {/* Header with Actions */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between border-b pb-2">
@@ -71,85 +71,82 @@ export default function WorkoutsList({
           </span>
         </div>
 
-        {/* List */}
-        <ScrollArea className="flex-1">
-          <div className="space-y-2">
-            {fields.map((field, index) => {
-              const watchedTitle = watch(`workouts.${index}.title`);
-              const exercisesCount =
-                watch(`workouts.${index}.exercises`)?.length || 0;
+        <div className="space-y-2 pb-2">
+          {fields.map((field, index) => {
+            const watchedTitle = watch(`workouts.${index}.title`);
+            const exercisesCount =
+              watch(`workouts.${index}.exercises`)?.length || 0;
 
-              return (
-                <div
-                  key={field.id}
-                  onClick={() => onSelect(index)}
+            return (
+              <div
+                key={field.id}
+                onClick={() => onSelect(index)}
+                className={cn(
+                  "group relative flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all shadow-sm select-none",
+                  selectedWorkoutIndex === index
+                    ? "bg-gray-100 border-primary ring-primary shadow-sm"
+                    : "bg-card hover:bg-accent/50 hover:border-primary/50",
+                )}
+              >
+                {/* Drag Handle (Visual only for now) */}
+                <GripVertical
                   className={cn(
-                    "group relative flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all shadow-sm select-none",
+                    "h-4 w-4 transition-colors",
                     selectedWorkoutIndex === index
-                      ? "bg-gray-100 border-primary ring-primary shadow-sm"
-                      : "bg-card hover:bg-accent/50 hover:border-primary/50",
+                      ? "text-primary/50"
+                      : "text-muted-foreground/30",
                   )}
-                >
-                  {/* Drag Handle (Visual only for now) */}
-                  <GripVertical
+                />
+
+                <div>
+                  <p
                     className={cn(
-                      "h-4 w-4 transition-colors",
+                      "font-medium text-sm truncate transition-colors",
                       selectedWorkoutIndex === index
-                        ? "text-primary/50"
-                        : "text-muted-foreground/30",
+                        ? "text-primary"
+                        : "text-foreground",
                     )}
-                  />
-
-                  <div>
-                    <p
-                      className={cn(
-                        "font-medium text-sm truncate transition-colors",
-                        selectedWorkoutIndex === index
-                          ? "text-primary"
-                          : "text-foreground",
-                      )}
-                    >
-                      {watchedTitle || `Trening ${index + 1}`}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {exercisesCount}{" "}
-                      {exercisesCount === 1
-                        ? "ćwiczenie"
-                        : exercisesCount > 1 && exercisesCount < 5
-                          ? "ćwiczenia"
-                          : "ćwiczeń"}
-                    </p>
-                  </div>
-
-                  {/* Delete Button */}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className={cn(
-                      "h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer absolute right-2 top-1/2 -translate-y-1/2",
-                      selectedWorkoutIndex === index && "opacity-100",
-                    )}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteWorkout(index);
-                    }}
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive/80" />
-                  </Button>
+                    {watchedTitle || `Trening ${index + 1}`}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {exercisesCount}{" "}
+                    {exercisesCount === 1
+                      ? "ćwiczenie"
+                      : exercisesCount > 1 && exercisesCount < 5
+                        ? "ćwiczenia"
+                        : "ćwiczeń"}
+                  </p>
                 </div>
-              );
-            })}
 
-            {fields.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground">
-                <p className="text-sm">Brak sesji</p>
-                <p className="text-xs opacity-70">
-                  Dodaj nowy trening aby rozpocząć
-                </p>
+                {/* Delete Button */}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn(
+                    "h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer absolute right-2 top-1/2 -translate-y-1/2",
+                    selectedWorkoutIndex === index && "opacity-100",
+                  )}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteWorkout(index);
+                  }}
+                >
+                  <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive/80" />
+                </Button>
               </div>
-            )}
-          </div>
-        </ScrollArea>
+            );
+          })}
+
+          {fields.length === 0 && (
+            <div className="text-center py-8 text-muted-foreground">
+              <p className="text-sm">Brak sesji</p>
+              <p className="text-xs opacity-70">
+                Dodaj nowy trening aby rozpocząć
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-2">

@@ -27,6 +27,7 @@ export default function WorkoutEditor({
   return (
     <div className="flex flex-col gap-5 h-full">
       <WorkoutInfo selectedWorkoutIndex={selectedWorkoutIndex} />
+
       <WorkoutExercises
         selectedWorkoutIndex={selectedWorkoutIndex}
         key={selectedWorkoutIndex}
