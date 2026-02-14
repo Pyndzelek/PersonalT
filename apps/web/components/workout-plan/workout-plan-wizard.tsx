@@ -19,8 +19,7 @@ import StepWorkouts from "@/components/workout-plan/step-workouts";
 import StepReview from "@/components/workout-plan/step-review";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { ArrowLeftIcon, ArrowRight, ArrowRightIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 
 interface WizardProps {
   clientId: string;
@@ -34,7 +33,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
 
   const methods = useForm<WorkoutPlanForm>({
     resolver: zodResolver(workoutPlanFormSchema) as any,
-
+    mode: "onChange",
     defaultValues: existingPlan || {
       title: "",
       description: "",
@@ -81,6 +80,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
     }
 
     const isValid = await methods.trigger(fieldsToValidate);
+    console.log("Validation result for step", currentStep, ":", isValid);
 
     if (isValid) {
       setCurrentStep((prev) => Math.min(prev + 1, 3));
@@ -130,25 +130,28 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
               </Button>
             )}
           </div>
-          <details className="mt-4 p-4 bg-muted rounded-lg">
-            <summary className="cursor-pointer font-mono text-sm">
-              Form Debug Info
-            </summary>
-            <pre className="mt-2 text-xs overflow-auto">
-              {JSON.stringify(
-                {
-                  values: methods.watch(),
-                  errors: methods.formState.errors,
-                  isValid: methods.formState.isValid,
-                  isDirty: methods.formState.isDirty,
-                },
-                null,
-                2,
-              )}
-            </pre>
-          </details>
         </form>
       </FormProvider>
     </div>
   );
+}
+
+{
+  /* <details className="mt-4 p-4 bg-muted rounded-lg">
+              <summary className="cursor-pointer font-mono text-sm">
+                Form Debug Info
+              </summary>
+              <pre className="mt-2 text-xs overflow-auto">
+                {JSON.stringify(
+                  {
+                    // values: methods.watch(),
+                    errors: methods.formState.errors,
+                    isValid: methods.formState.isValid,
+                    isDirty: methods.formState.isDirty,
+                  },
+                  null,
+                  2,
+                )}
+              </pre>
+            </details> */
 }

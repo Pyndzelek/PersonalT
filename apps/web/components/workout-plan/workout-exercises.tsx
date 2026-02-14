@@ -39,7 +39,11 @@ interface WorkoutExercisesListProps {
 export default function WorkoutExercises({
   selectedWorkoutIndex,
 }: WorkoutExercisesListProps) {
-  const { control } = useFormContext<WorkoutPlanForm>();
+  const {
+    control,
+    formState: { errors },
+  } = useFormContext<WorkoutPlanForm>();
+  const exercisesError = errors.workouts?.[selectedWorkoutIndex]?.exercises;
 
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -83,17 +87,35 @@ export default function WorkoutExercises({
   if (fields.length === 0) {
     return (
       <CardContainer handleAddExercise={handleAddExercise}>
-        <div className="flex flex-col items-center justify-center space-y-4 rounded-md border border-dashed bg-muted/10 py-12 text-sm text-muted-foreground">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-background shadow-sm border">
-            <Trash2 className="h-6 w-6 text-muted-foreground/50" />
+        {exercisesError ? (
+          <div className="flex flex-col items-center justify-center space-y-4 rounded-md border border-dashed border-destructive/50 bg-destructive/10 text-destructive py-12 text-sm ">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-background shadow-sm shadow-destructive/70 border">
+              <Trash2 className="h-6 w-6 " />
+            </div>
+            <div className="text-center space-y-1">
+              <p className="font-medium text-destructive">
+                Brak dodanych ćwiczeń
+              </p>
+              <p className="text-destructive">
+                Musisz dodać co najmniej jedno ćwiczenie
+              </p>
+            </div>
           </div>
-          <div className="text-center space-y-1">
-            <p className="font-medium text-foreground">Brak dodanych ćwiczeń</p>
-            <p className="text-muted-foreground">
-              Wybierz ćwiczenia z biblioteki aby rozpocząć
-            </p>
+        ) : (
+          <div className="flex flex-col items-center justify-center space-y-4 rounded-md border border-dashed bg-muted/10 py-12 text-sm text-muted-foreground">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-background shadow-sm border">
+              <Trash2 className="h-6 w-6 text-muted-foreground/50" />
+            </div>
+            <div className="text-center space-y-1">
+              <p className="font-medium text-foreground">
+                Brak dodanych ćwiczeń
+              </p>
+              <p className="text-muted-foreground">
+                Wybierz ćwiczenia z biblioteki aby rozpocząć
+              </p>
+            </div>
           </div>
-        </div>
+        )}
       </CardContainer>
     );
   }
