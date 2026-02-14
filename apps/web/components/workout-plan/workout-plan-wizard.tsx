@@ -29,7 +29,7 @@ interface WizardProps {
 
 export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
   const router = useRouter();
-  const [currentStep, setCurrentStep] = useState(2);
+  const [currentStep, setCurrentStep] = useState(1);
   const { mutate: createPlan, isPending } = useCreateWorkoutPlan();
 
   const methods = useForm<WorkoutPlanForm>({
@@ -72,17 +72,15 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
   const nextStep = async () => {
     let fieldsToValidate: Array<keyof WorkoutPlanForm> = [];
 
-    // Step 1: Validate basic info fields
-    // if (currentStep === 1) {
-    //   fieldsToValidate = ["title", "description", "durationWeeks"];
-    // }
-    // // Step 2: Validate workouts array
-    // else if (currentStep === 2) {
-    //   fieldsToValidate = ["workouts"];
-    // }
+    if (currentStep === 1) {
+      fieldsToValidate = ["title", "description", "durationWeeks"];
+    }
+    // Step 2: Validate workouts array
+    else if (currentStep === 2) {
+      fieldsToValidate = ["workouts"];
+    }
 
-    // const isValid = await methods.trigger(fieldsToValidate);
-    const isValid = true;
+    const isValid = await methods.trigger(fieldsToValidate);
 
     if (isValid) {
       setCurrentStep((prev) => Math.min(prev + 1, 3));
@@ -132,7 +130,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
               </Button>
             )}
           </div>
-          {/* <details className="mt-4 p-4 bg-muted rounded-lg">
+          <details className="mt-4 p-4 bg-muted rounded-lg">
             <summary className="cursor-pointer font-mono text-sm">
               Form Debug Info
             </summary>
@@ -140,7 +138,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
               {JSON.stringify(
                 {
                   values: methods.watch(),
-                  // errors: methods.formState.errors,
+                  errors: methods.formState.errors,
                   isValid: methods.formState.isValid,
                   isDirty: methods.formState.isDirty,
                 },
@@ -148,7 +146,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
                 2,
               )}
             </pre>
-          </details> */}
+          </details>
         </form>
       </FormProvider>
     </div>

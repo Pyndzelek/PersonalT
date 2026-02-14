@@ -1,6 +1,6 @@
 "use client";
 
-import { useFieldArray, useFormContext } from "react-hook-form";
+import { FieldError, useFieldArray, useFormContext } from "react-hook-form";
 import { Plus, GripVertical, FileDown, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -22,7 +22,12 @@ export default function WorkoutsList({
   selectedWorkoutIndex,
   onSelect,
 }: WorkoutsListProps) {
-  const { control, watch } = useFormContext<WorkoutPlanForm>();
+  const {
+    control,
+    watch,
+    formState: { errors },
+  } = useFormContext<WorkoutPlanForm>();
+  const workoutsError = errors.workouts as unknown as FieldError;
 
   const { fields, append, remove, move } = useFieldArray({
     control,
@@ -61,7 +66,12 @@ export default function WorkoutsList({
   };
 
   return (
-    <div className="flex flex-col min-h-full bg-muted/10 pt-6 px-4 pb-3 justify-between rounded-xl border py-6 shadow-sm ">
+    <div
+      className={cn(
+        "flex flex-col min-h-full bg-muted/10 pt-6 px-4 pb-3 justify-between rounded-xl border py-6 shadow-sm",
+        workoutsError && fields.length === 0 && "border-destructive/80",
+      )}
+    >
       {/* Header with Actions */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between border-b pb-2">
@@ -140,8 +150,15 @@ export default function WorkoutsList({
 
           {fields.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
-              <p className="text-sm">Brak sesji</p>
-              <p className="text-xs opacity-70">
+              <p className={cn("text-sm", workoutsError && "text-destructive")}>
+                Brak sesji
+              </p>
+              <p
+                className={cn(
+                  "text-xs opacity-70",
+                  workoutsError && "text-destructive",
+                )}
+              >
                 Dodaj nowy trening aby rozpocząć
               </p>
             </div>
