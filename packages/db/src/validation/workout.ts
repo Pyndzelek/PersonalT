@@ -114,7 +114,11 @@ export const workoutExerciseInputSchema = z.object({
   tempo: z.string().max(20).optional().nullable(),
   restSeconds: z.coerce.number().int().min(0).max(999).optional().nullable(),
   rir: z.coerce.number().int().min(0).max(10).optional().nullable(),
-  notes: z.string().max(500).optional().nullable(),
+  notes: z
+    .string()
+    .max(500, "Maksymalna długość notatek to 500 znaków")
+    .optional()
+    .nullable(),
   advancedConfig: advancedConfigSchema,
 });
 

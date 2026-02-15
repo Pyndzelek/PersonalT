@@ -134,9 +134,11 @@ export default function ListOfWorkouts({ workouts }: ListOfWorkoutsProps) {
                                 </span>
                               )}
                               {ex.notes && (
-                                <div className="mt-1 flex items-start gap-1 text-xs text-amber-600/90 bg-amber-50 p-1.5 rounded w-fit">
-                                  <StickyNote className="h-3 w-3 mt-0.5 shrink-0" />
-                                  {ex.notes}
+                                <div className="flex items-start gap-2 rounded-md bg-amber-50/50 px-2 py-1.5 text-xs text-amber-700 ">
+                                  <StickyNote className="mt-0.5 h-3 w-3 shrink-0 opacity-70" />
+                                  <span className="whitespace-pre-wrap ">
+                                    {ex.notes}
+                                  </span>
                                 </div>
                               )}
                             </div>
