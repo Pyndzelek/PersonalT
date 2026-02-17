@@ -67,10 +67,10 @@ export default function ListOfWorkouts({ workouts }: ListOfWorkoutsProps) {
         </div>
       ) : (
         workouts.map((workout, index) => (
-          <Card key={workout.tempId || index}>
-            <CardHeader className="bg-muted/10 border-b">
+          <Card key={workout.tempId || index} className="pb-3">
+            <CardHeader className="bg-muted/10 ">
               <div className="flex items-center justify-between">
-                <div className="space-y-1">
+                <div className="space-y-0">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded">
                       {index + 1}
@@ -121,7 +121,7 @@ export default function ListOfWorkouts({ workouts }: ListOfWorkoutsProps) {
 
                       return (
                         <TableRow key={ex.tempId || exIndex}>
-                          <TableCell className="pl-6 align-top py-4">
+                          <TableCell className="pl-6 align-top py-3">
                             <div className="flex flex-col gap-1">
                               <span className="font-medium">
                                 {exerciseDetails?.title || "Nieznane ćwiczenie"}
