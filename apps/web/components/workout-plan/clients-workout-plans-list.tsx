@@ -28,7 +28,7 @@ export default function ClientsWorkoutPlansList() {
               </AvatarFallback>
             </Avatar>
 
-            <Link href={`/dashboard/clients/${c.id}`}>
+            <Link href={`/dashboard/client/${c.id}`}>
               <div className="flex items-center gap-2">
                 <p className="font-medium text-sm group-hover:text-amber-600">
                   {c.name}
