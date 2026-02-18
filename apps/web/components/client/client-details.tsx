@@ -2,15 +2,7 @@
 
 import { useClient } from "@/hooks/use-clients";
 
-import {
-  User,
-  Mail,
-  CalendarDays,
-  Dumbbell,
-  History,
-  AlertCircle,
-  ArrowRight,
-} from "lucide-react";
+import { Dumbbell, History, AlertCircle, ArrowRight } from "lucide-react";
 
 // Shadcn UI Imports
 import {
@@ -22,7 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,7 +30,6 @@ interface ClientDetailsProps {
 
 export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
   const { data: client, isLoading, isError } = useClient(clientId);
-  const { mutate: deleteWorkoutPlan } = useDeleteWorkoutPlan();
 
   if (isLoading) {
     return <ClientDetailsSkeleton />;
@@ -95,20 +85,11 @@ export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
           </CardHeader>
 
           <CardFooter className="self-end">
-            <Link
-              href={`/dashboard/workout-plans/${clientId}/${activePlan.planId}`}
-            >
-              <Button className="w-full sm:w-auto gap-2 self-end">
+            <Link href={`/dashboard/workout-plans/${activePlan.planId}`}>
+              <Button className="w-full sm:w-auto gap-2 self-end cursor-pointer">
                 Zobacz plan <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Button
-              variant="outline"
-              className="w-full sm:w-auto gap-2 self-end"
-              onClick={() => deleteWorkoutPlan(activePlan.planId)}
-            >
-              Usuń plan
-            </Button>
           </CardFooter>
         </Card>
       ) : (
@@ -124,7 +105,9 @@ export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
               jego plany zostały zakończone.
             </p>
             <Link href={`/dashboard/workout-plans/create/${clientId}`}>
-              <Button variant="outline">Stwórz nowy plan</Button>
+              <Button variant="outline" className="cursor-pointer">
+                Stwórz nowy plan
+              </Button>
             </Link>
           </CardContent>
         </Card>
@@ -132,17 +115,18 @@ export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
 
       <h2 className="text-xl font-semibold tracking-tight flex items-center gap-2">
         <History className="h-5 w-5 text-muted-foreground" />
-        Przypisane plany
+        Historia planów
       </h2>
 
       <Card>
         <CardContent>
           {planHistory.length > 0 ? (
-            <div className="divide-y">
+            <div>
               {planHistory.map((plan) => (
-                <div
+                <Link
                   key={plan.planId}
-                  className="p-4 hover:bg-muted/50 transition-colors flex flex-col gap-1"
+                  href={`/dashboard/workout-plans/${plan.planId}`}
+                  className="p-3 hover:bg-muted/50 hover:border border-bg/20 rounded-lg transition-colors flex flex-col gap-1"
                 >
                   <div className="flex justify-between items-start gap-2">
                     <span className="font-medium text-sm leading-none">
@@ -155,7 +139,7 @@ export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
                   <p className="text-xs text-muted-foreground line-clamp-1">
                     {plan.description || "Brak opisu"}
                   </p>
-                </div>
+                </Link>
               ))}
             </div>
           ) : (

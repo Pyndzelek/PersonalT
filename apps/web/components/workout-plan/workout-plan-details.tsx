@@ -30,6 +30,7 @@ import {
   CalendarDays,
   Dumbbell,
   ListChecks,
+  Pencil,
   Repeat,
   StickyNote,
   TableProperties,
@@ -40,6 +41,7 @@ import { Separator } from "../ui/separator";
 import { formatDate } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 // This component displays the details of a workout plan
 // including its workouts and exercises and assigned client
@@ -67,7 +69,10 @@ export default function WorkoutPlanDetails({ planId }: { planId: string }) {
 
   return (
     <div className="space-y-6">
-      <Header />
+      <Header
+        planId={planId}
+        clientId={workoutPlan.assignedClient[0]?.client.id}
+      />
 
       <PlanHeader plan={workoutPlan} />
 
@@ -78,7 +83,7 @@ export default function WorkoutPlanDetails({ planId }: { planId: string }) {
   );
 }
 
-function Header() {
+function Header({ planId, clientId }: { planId: string; clientId: string }) {
   const Router = useRouter();
 
   return (
@@ -92,10 +97,20 @@ function Header() {
         </p>
       </div>
 
-      <Button variant="secondary" size="sm" onClick={() => Router.back()}>
-        <ArrowLeft className="h-3 w-3" />
-        Powrót
-      </Button>
+      <div className="flex gap-3">
+        <Button variant="secondary" size="sm" onClick={() => Router.back()}>
+          <ArrowLeft className="h-3 w-3" />
+          Powrót
+        </Button>
+        <Link
+          href={`/dashboard/workout-plans/${planId}/edit?clientId=${clientId}`}
+        >
+          <Button size="sm">
+            <Pencil className="h-3 w-3" />
+            Edytuj plan
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }
@@ -111,8 +126,8 @@ function WorkoutPlanWorkoutsList({ workouts }: WorkoutPlanWorkoutsProps) {
         <Card key={index} className="pb-3">
           <CardHeader className="bg-muted/10 ">
             <div className="flex items-center justify-between">
-              <div className="space-y-0">
-                <CardTitle className="text-lg flex items-center gap-2">
+              <div className="space-y-1">
+                <CardTitle className="text-xl flex items-center gap-2">
                   <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded">
                     {index + 1}
                   </span>
@@ -235,31 +250,24 @@ export function PlanHeader({ plan }: PlanHeaderProps) {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <Badge
-                variant="outline"
-                className="text-[10px] uppercase tracking-wider font-bold"
-              >
-                Plan Treningowy
+        <div className="flex items-center justify-between ">
+          <div className="flex gap-2 cursor-default">
+            <Badge
+              variant="outline"
+              className="text-[10px] uppercase tracking-wider font-bold "
+            >
+              Plan Treningowy
+            </Badge>
+            {assignment?.isActive ? (
+              <Badge className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-200 border ">
+                Aktywny
               </Badge>
-              {assignment?.isActive ? (
-                <Badge className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-200 border">
-                  Aktywny
-                </Badge>
-              ) : (
-                <Badge className="bg-destructive/10 text-destructive/60  border-destructive/20 border">
-                  Nieaktywny
-                </Badge>
-              )}
-            </div>
-            <CardTitle className="text-3xl font-bold">{plan.title}</CardTitle>
-            <CardDescription className="text-base max-w-2xl">
-              {plan.description || "Brak opisu planu."}
-            </CardDescription>
+            ) : (
+              <Badge className="bg-destructive/10 text-destructive/60  border-destructive/20 border">
+                Nieaktywny
+              </Badge>
+            )}
           </div>
-
           <div className="flex gap-2">
             <HeaderStat
               icon={<CalendarDays />}
@@ -275,6 +283,11 @@ export function PlanHeader({ plan }: PlanHeaderProps) {
             />
           </div>
         </div>
+
+        <CardTitle className="text-3xl font-bold">{plan.title}</CardTitle>
+        <CardDescription className="text-base ">
+          {plan.description || "Brak opisu planu."}
+        </CardDescription>
       </CardHeader>
 
       <Separator className=" opacity-50" />
@@ -283,7 +296,7 @@ export function PlanHeader({ plan }: PlanHeaderProps) {
         {/* Client Info */}
         <div className="flex flex-col gap-1">
           <Label text="Przypisanie" icon={<User className="h-3 w-3" />} />
-          <span className="text-sm font-medium">
+          <span className="text-md font-medium">
             {client ? client.name : "Brak przypisania"}
           </span>
         </div>
@@ -294,7 +307,7 @@ export function PlanHeader({ plan }: PlanHeaderProps) {
             text="Aktualny Postęp"
             icon={<ListChecks className="h-3 w-3" />}
           />
-          <span className="text-sm font-medium">
+          <span className="text-md font-medium">
             {assignment
               ? assignment.endDate
                 ? "Plan zakończony"
@@ -311,7 +324,7 @@ export function PlanHeader({ plan }: PlanHeaderProps) {
                 text="Data zakończenia"
                 icon={<CalendarDays className="h-3 w-3" />}
               />
-              <span className="text-sm font-medium">
+              <span className="text-md font-medium">
                 {formatDate(assignment.endDate)}
               </span>
             </>
@@ -322,11 +335,11 @@ export function PlanHeader({ plan }: PlanHeaderProps) {
                 icon={<CalendarDays className="h-3 w-3" />}
               />
               {startDate ? (
-                <span className="text-sm font-medium">
+                <span className="text-md font-medium">
                   {formatDate(startDate)}
                 </span>
               ) : (
-                <span className="text-sm font-medium">Nie rozpoczęto</span>
+                <span className="text-md font-medium">Nie rozpoczęto</span>
               )}
             </>
           )}
@@ -349,7 +362,7 @@ function HeaderStat({ icon, label }: { icon: React.ReactNode; label: string }) {
 
 function Label({ text, icon }: { text: string; icon: React.ReactNode }) {
   return (
-    <span className="text-[10px] font-bold uppercase text-muted-foreground flex items-center gap-1.5">
+    <span className="text-xs font-semibold uppercase text-muted-foreground flex items-center gap-1.5">
       {icon} {text}
     </span>
   );
