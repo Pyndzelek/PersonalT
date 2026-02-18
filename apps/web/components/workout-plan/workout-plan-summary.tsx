@@ -11,6 +11,7 @@ import type { WorkoutPlanForm } from "@repo/db/validation";
 import { cn } from "@/lib/utils";
 import ListOfWorkouts from "./list-of-workouts";
 import { CalendarDays } from "lucide-react";
+import { getWeeksLabel } from "@/lib/polish-language";
 
 interface WorkoutPlanSummaryProps {
   plan: WorkoutPlanForm;
@@ -60,11 +61,4 @@ function PlanHeader({
       </CardHeader>
     </Card>
   );
-}
-
-// Helper
-function getWeeksLabel(count: number) {
-  if (count === 1) return "tydzień";
-  if (count >= 2 && count <= 4) return "tygodnie";
-  return "tygodni";
 }
