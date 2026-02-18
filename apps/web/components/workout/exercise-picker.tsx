@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 import { useExercises } from "@/hooks/use-exercise";
-import { getMuscleLabel } from "@/lib/muscle-polish-language";
+import { getMuscleLabel } from "@/lib/polish-language";
 
 interface ExercisePickerProps {
   onAddExercise: (exerciseId: string) => void;

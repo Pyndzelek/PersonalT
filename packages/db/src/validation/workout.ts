@@ -183,11 +183,12 @@ export type WorkoutPlanDetail = WorkoutPlan & {
   assignedClient: {
     startDate: Date;
     endDate: Date | null;
+    isActive: boolean;
+    currentWeek: number;
     client: {
       id: string;
       name: string;
       email: string;
-      image: string | null;
     };
   }[];
   workouts: (Workout & {
@@ -195,8 +196,7 @@ export type WorkoutPlanDetail = WorkoutPlan & {
       exercise: {
         id: string;
         title: string;
-        videoUrl: string | null;
-        primaryMuscleGroup: string | null;
+        primaryMuscleGroup: string;
       };
     })[];
   })[];

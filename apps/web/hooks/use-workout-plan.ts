@@ -50,6 +50,11 @@ export function useWorkoutPlan(id: string) {
 
       const rawData = await res.json();
 
+      console.log(
+        "Fetched plan details web:",
+        JSON.stringify(rawData, null, 2),
+      );
+
       return {
         ...rawData,
         createdAt: new Date(rawData.createdAt),

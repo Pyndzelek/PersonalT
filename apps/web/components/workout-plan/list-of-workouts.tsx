@@ -18,7 +18,7 @@ import {
 import { WorkoutPlanForm } from "@repo/db/validation";
 import { useExercisesByIds } from "@/hooks/use-exercise";
 import { useMemo } from "react";
-import { getMuscleLabel } from "@/lib/muscle-polish-language";
+import { getMuscleLabel } from "@/lib/polish-language";
 import { Repeat, StickyNote } from "lucide-react";
 
 interface ListOfWorkoutsProps {

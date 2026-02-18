@@ -77,6 +77,7 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
                     columns: {
                       id: true,
                       title: true,
+                      primaryMuscleGroup: true,
                     },
                   },
                 },
@@ -84,9 +85,19 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
             },
           },
           activeAssignments: {
+            columns: {
+              startDate: true,
+              endDate: true,
+              isActive: true,
+              currentWeek: true,
+            },
             with: {
               client: {
-                columns: { id: true, name: true, email: true },
+                columns: {
+                  id: true,
+                  name: true,
+                  email: true,
+                },
               },
             },
           },
