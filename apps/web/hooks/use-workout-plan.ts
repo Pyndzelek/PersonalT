@@ -94,13 +94,42 @@ export function useCreateWorkoutPlan() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: workoutPlanKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: workoutPlanKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["clients"] });
       toast.success("Plan treningowy utworzony pomyślnie");
     },
     onError: (error) => {
       toast.error(
         error.cause?.toString() || "Błąd podczas tworzenia planu treningowego",
       );
+    },
+  });
+}
+
+export function useDeleteWorkoutPlan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await client.api["workout-plans"][":id"].$delete({
+        param: { id },
+      });
+
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error("Failed to delete workout plan");
+      }
+
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: workoutPlanKeys.all });
+      queryClient.invalidateQueries({ queryKey: ["clients"] });
+      toast.success("Plan treningowy został usunięty");
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error("Nie udało się usunąć planu. Spróbuj ponownie.");
     },
   });
 }

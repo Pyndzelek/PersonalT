@@ -31,6 +31,7 @@ import { Separator } from "@/components/ui/separator";
 import ClientHeader from "./client-header";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";
+import { useDeleteWorkoutPlan } from "@/hooks/use-workout-plan";
 
 interface ClientDetailsProps {
   clientId: string;
@@ -38,6 +39,7 @@ interface ClientDetailsProps {
 
 export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
   const { data: client, isLoading, isError } = useClient(clientId);
+  const { mutate: deleteWorkoutPlan } = useDeleteWorkoutPlan();
 
   if (isLoading) {
     return <ClientDetailsSkeleton />;
@@ -49,7 +51,8 @@ export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
         <AlertCircle className="h-4 w-4" />
         <AlertTitle>Error</AlertTitle>
         <AlertDescription>
-          Failed to load client details. Please try again later.
+          Wystąpił błąd podczas ładowania szczegółów klienta. Spróbuj ponownie
+          później.
         </AlertDescription>
       </Alert>
     );
@@ -99,6 +102,13 @@ export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
                 Zobacz plan <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
+            <Button
+              variant="outline"
+              className="w-full sm:w-auto gap-2 self-end"
+              onClick={() => deleteWorkoutPlan(activePlan.planId)}
+            >
+              Usuń plan
+            </Button>
           </CardFooter>
         </Card>
       ) : (
@@ -109,8 +119,9 @@ export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
             </div>
             <h3 className="text-lg font-medium">Brak aktywnego planu</h3>
             <p className="text-sm text-muted-foreground max-w-xs mb-4">
-              Ten podopieczny nie ma przypisanego aktywnego planu treningowego.
-              Kliknij poniżej, aby przypisać nowy plan.
+              Ten podopieczny aktualnie nie ma aktywnego planu treningowego.
+              Możliwe, że jeszcze nie rozpoczął przypisanego planu lub wszystkie
+              jego plany zostały zakończone.
             </p>
             <Link href={`/dashboard/workout-plans/create/${clientId}`}>
               <Button variant="outline">Stwórz nowy plan</Button>
@@ -121,7 +132,7 @@ export const ClientDetails = ({ clientId }: ClientDetailsProps) => {
 
       <h2 className="text-xl font-semibold tracking-tight flex items-center gap-2">
         <History className="h-5 w-5 text-muted-foreground" />
-        Historia planów
+        Przypisane plany
       </h2>
 
       <Card>

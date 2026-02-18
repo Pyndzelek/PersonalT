@@ -198,4 +198,36 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
         500,
       );
     }
+  })
+  .delete("/:id", async (c) => {
+    const user = c.get("user");
+    const id = c.req.param("id");
+
+    try {
+      const result = await db
+        .delete(workoutPlan)
+        .where(and(eq(workoutPlan.id, id), eq(workoutPlan.trainerId, user.id)))
+        .returning({ id: workoutPlan.id });
+
+      if (result.length === 0) {
+        return c.json(
+          {
+            error: "Plan not found or you do not have permission to delete it",
+          },
+          404,
+        );
+      }
+
+      return c.json({ success: true, id: result[0].id });
+    } catch (err) {
+      console.error("Delete plan error:", err);
+
+      return c.json(
+        {
+          error:
+            "Failed to delete plan. Ensure no active dependencies prevent deletion.",
+        },
+        500,
+      );
+    }
   });

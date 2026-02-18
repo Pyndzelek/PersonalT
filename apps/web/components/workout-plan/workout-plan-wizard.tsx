@@ -55,17 +55,17 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
       startDate: new Date(),
     };
 
-    // createPlan(payload, {
-    //   onSuccess: () => {
-    //     router.push("/dashboard/workout-plans");
-    //   },
-    //   onError: (error) => {
-    //     console.error("Failed to create workout plan:", error);
-    //     toast.error(
-    //       "Nie udało się utworzyć planu treningowego. Spróbuj ponownie.",
-    //     );
-    //   },
-    // });
+    createPlan(payload, {
+      onSuccess: () => {
+        router.push("/dashboard/workout-plans");
+      },
+      onError: (error) => {
+        console.error("Failed to create workout plan:", error);
+        toast.error(
+          "Nie udało się utworzyć planu treningowego. Spróbuj ponownie.",
+        );
+      },
+    });
   };
 
   const nextStep = async () => {
@@ -121,11 +121,16 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
             </Button>
 
             {currentStep !== 3 ? (
-              <Button type="button" onClick={nextStep}>
+              <Button key="next" type="button" onClick={nextStep}>
                 Dalej <ArrowRightIcon className="ml-1 h-4 w-4" />
               </Button>
             ) : (
-              <Button type="submit" disabled={isPending}>
+              <Button
+                key="submit"
+                type="submit"
+                className="cursor-pointer"
+                disabled={isPending}
+              >
                 {isPending ? "Zapisywanie..." : "Utwórz Plan"}
               </Button>
             )}
