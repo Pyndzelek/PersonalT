@@ -1,14 +1,12 @@
-import WorkoutPlanDetails from "@/components/workout-plan/workout-plan-details";
-import { WorkoutPlanWizard } from "@/components/workout-plan/workout-plan-wizard";
+import EditWorkoutPlan from "@/components/workout-plan/edit-workout-plan";
 
 interface PlanPageProps {
   params: {
     planId: string;
-    clientId: string;
   };
 }
 
 export default async function PlanPage({ params }: PlanPageProps) {
-  const { planId, clientId } = await params;
-  return <WorkoutPlanWizard clientId={clientId} />;
+  const { planId } = await params;
+  return <EditWorkoutPlan planId={planId} />;
 }

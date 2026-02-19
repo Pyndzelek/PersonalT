@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/lib/client";
 import type {
   CreateWorkoutPlan,
-  WorkoutPlan,
+  WorkoutPlanForm,
   WorkoutPlanDetail,
   WorkoutPlanListItem,
 } from "@repo/db/validation";
@@ -12,6 +12,7 @@ const workoutPlanKeys = {
   all: ["workout-plans"] as const,
   lists: () => [...workoutPlanKeys.all, "list"] as const,
   detail: (id: string) => [...workoutPlanKeys.all, "detail", id] as const,
+  edit: (id: string) => [...workoutPlanKeys.all, "edit", id] as const,
 };
 
 export function useWorkoutPlans() {
@@ -135,6 +136,101 @@ export function useDeleteWorkoutPlan() {
     onError: (error) => {
       console.error(error);
       toast.error("Nie udało się usunąć planu. Spróbuj ponownie.");
+    },
+  });
+}
+
+// ---  DATA FOR EDITING ---
+export function useWorkoutPlanForEdit(id: string) {
+  return useQuery({
+    queryKey: workoutPlanKeys.edit(id),
+    queryFn: async () => {
+      const res = await client.api["workout-plans"][":id"].$get({
+        param: { id },
+      });
+      if (!res.ok) throw new Error("Failed to fetch plan for editing");
+
+      const rawData = await res.json();
+
+      // Map deeply nested DB details into the strict Form Schema
+      const formValues: WorkoutPlanForm = {
+        title: rawData.title,
+        description: rawData.description || "",
+        durationWeeks: rawData.durationWeeks,
+        workouts:
+          rawData.workouts?.map((w: any) => ({
+            tempId: w.id, // db ID as tempId
+            title: w.title,
+            description: w.description || "",
+            orderIndex: w.orderIndex,
+            exercises:
+              w.exercises?.map((we: any) => ({
+                tempId: we.id,
+                exerciseId: we.exerciseId || we.exercise?.id,
+                orderIndex: we.orderIndex,
+                sets: we.sets,
+                reps: we.reps,
+                weight: we.weight ? Number(we.weight) : null,
+                tempo: we.tempo,
+                restSeconds: we.restSeconds,
+                rir: we.rir,
+                notes: we.notes,
+              })) || [],
+          })) || [],
+      };
+
+      const activeAssignment = rawData.activeAssignments?.[0];
+
+      return {
+        workoutPlan: formValues,
+        clientId: activeAssignment?.client?.id || "",
+      };
+    },
+    enabled: !!id,
+    staleTime: 0,
+  });
+}
+
+export function useUpdateWorkoutPlan() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: CreateWorkoutPlan;
+    }) => {
+      const res = await client.api["workout-plans"][":id"].$put({
+        param: { id },
+        json: data,
+      });
+
+      if (!res.ok) {
+        let msg = "Failed to update workout plan";
+        try {
+          const errorData = await res.json();
+          msg = (errorData as any).error || msg;
+        } catch {}
+        throw new Error(msg);
+      }
+      return res.json();
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: workoutPlanKeys.detail(variables.id),
+      });
+      queryClient.invalidateQueries({
+        queryKey: workoutPlanKeys.edit(variables.id),
+      });
+      queryClient.invalidateQueries({ queryKey: ["clients"] });
+      toast.success("Plan treningowy zaktualizowany pomyślnie");
+    },
+    onError: (error) => {
+      toast.error(
+        error.message || "Błąd podczas aktualizacji planu treningowego",
+      );
     },
   });
 }

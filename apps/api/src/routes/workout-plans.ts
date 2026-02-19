@@ -210,6 +210,91 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
       );
     }
   })
+  /**
+   Update an existing workout plan and its nested workouts/exercises.
+   Does not affect client assignments.
+   */
+  .put("/:id", zValidator("json", createWorkoutPlanSchema), async (c) => {
+    const user = c.get("user");
+    const planId = c.req.param("id");
+    const { plan } = c.req.valid("json");
+
+    console.log("Received update request for plan ID:", planId);
+
+    try {
+      // ownership and existence
+      const existingPlan = await db.query.workoutPlan.findFirst({
+        where: (wp, { eq, and }) =>
+          and(eq(wp.id, planId), eq(wp.trainerId, user.id)),
+      });
+
+      if (!existingPlan) {
+        return c.json({ error: "Plan not found or unauthorized" }, 404);
+      }
+
+      await db.transaction(async (tx) => {
+        await tx
+          .update(workoutPlan)
+          .set({
+            title: plan.title,
+            description: plan.description,
+            durationWeeks: plan.durationWeeks,
+          })
+          .where(eq(workoutPlan.id, planId));
+
+        const oldWorkouts = await tx
+          .select({ id: workout.id })
+          .from(workout)
+          .where(eq(workout.workoutPlanId, planId));
+
+        if (oldWorkouts.length > 0) {
+          for (const ow of oldWorkouts) {
+            await tx
+              .delete(workoutExercise)
+              .where(eq(workoutExercise.workoutId, ow.id));
+          }
+          await tx.delete(workout).where(eq(workout.workoutPlanId, planId));
+        }
+
+        if (plan.workouts && plan.workouts.length > 0) {
+          for (const workoutData of plan.workouts) {
+            const { tempId, exercises, ...cleanWorkoutData } = workoutData;
+
+            const [newWorkout] = await tx
+              .insert(workout)
+              .values({
+                ...cleanWorkoutData,
+                workoutPlanId: planId,
+              })
+              .returning();
+
+            if (exercises && exercises.length > 0) {
+              const exerciseRow = exercises.map((ex) => {
+                const { tempId: _t, ...cleanExerciseData } = ex;
+                return {
+                  ...cleanExerciseData,
+                  workoutId: newWorkout.id,
+                  weight: cleanExerciseData.weight
+                    ? String(cleanExerciseData.weight)
+                    : null,
+                };
+              });
+
+              await tx.insert(workoutExercise).values(exerciseRow);
+            }
+          }
+        }
+      });
+
+      return c.json(
+        { success: true, message: "Plan updated successfully", id: planId },
+        200,
+      );
+    } catch (err) {
+      console.error("Update plan error:", err);
+      return c.json({ error: "Failed to update workout plan." }, 500);
+    }
+  })
   .delete("/:id", async (c) => {
     const user = c.get("user");
     const id = c.req.param("id");

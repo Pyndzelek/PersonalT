@@ -11,7 +11,10 @@ import {
   type WorkoutPlanForm,
 } from "@repo/db/validation";
 
-import { useCreateWorkoutPlan } from "@/hooks/use-workout-plan";
+import {
+  useCreateWorkoutPlan,
+  useUpdateWorkoutPlan,
+} from "@/hooks/use-workout-plan";
 import Header from "@/components/workout-plan/progress-bar";
 
 import StepBasicInfo from "@/components/workout-plan/step-basic-info";
@@ -24,12 +27,19 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 interface WizardProps {
   clientId: string;
   existingPlan?: WorkoutPlanForm;
+  existingPlanId?: string;
 }
 
-export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
+export function WorkoutPlanWizard({
+  clientId,
+  existingPlan,
+  existingPlanId,
+}: WizardProps) {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
   const { mutate: createPlan, isPending } = useCreateWorkoutPlan();
+  const { mutate: updatePlan } = useUpdateWorkoutPlan();
+  const editMode = !!existingPlan;
 
   const methods = useForm<WorkoutPlanForm>({
     resolver: zodResolver(workoutPlanFormSchema) as any,
@@ -55,17 +65,36 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
       startDate: new Date(),
     };
 
-    createPlan(payload, {
-      onSuccess: () => {
-        router.push("/dashboard/workout-plans");
-      },
-      onError: (error) => {
-        console.error("Failed to create workout plan:", error);
+    console.log("Submitting workout plan with payload:", payload);
+
+    if (editMode) {
+      if (!existingPlanId) {
         toast.error(
-          "Nie udało się utworzyć planu treningowego. Spróbuj ponownie.",
+          "Brak ID istniejącego planu treningowego. Nie można zapisać zmian.",
         );
-      },
-    });
+        return;
+      }
+      updatePlan(
+        { id: existingPlanId, data: payload },
+        {
+          onSuccess: () => {
+            router.push(`/dashboard/workout-plans/${existingPlanId}`);
+          },
+        },
+      );
+    } else {
+      createPlan(payload, {
+        onSuccess: () => {
+          router.push("/dashboard/workout-plans");
+        },
+        onError: (error) => {
+          console.error("Failed to create workout plan:", error);
+          toast.error(
+            "Nie udało się utworzyć planu treningowego. Spróbuj ponownie.",
+          );
+        },
+      });
+    }
   };
 
   const nextStep = async () => {
@@ -92,7 +121,7 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
   };
 
   return (
-    <div className="h-full flex flex-col pt-5 px-5 overflow-hidden">
+    <div className="h-full flex flex-col pt-5 px-5 ">
       {/* Progress Bar na górze */}
       <Header currentStep={currentStep} />
 
@@ -100,13 +129,30 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
         <form
           id="workout-plan-form"
           onSubmit={methods.handleSubmit(onSubmit)}
-          className="flex-1 flex flex-col  overflow-hidden"
+          className="flex-1 flex flex-col  "
         >
           <div className="flex-1 overflow-y-auto -mx-1 px-1 my-5">
             {currentStep === 1 && <StepBasicInfo />}
             {currentStep === 2 && <StepWorkouts />}
             {currentStep === 3 && <StepReview />}
           </div>
+          <details className="mt-4 p-4 bg-muted rounded-lg">
+            <summary className="cursor-pointer font-mono text-sm">
+              Form Debug Info
+            </summary>
+            <pre className="mt-2 text-xs overflow-auto">
+              {JSON.stringify(
+                {
+                  values: methods.watch(),
+                  errors: methods.formState.errors,
+                  isValid: methods.formState.isValid,
+                  isDirty: methods.formState.isDirty,
+                },
+                null,
+                2,
+              )}
+            </pre>
+          </details>
 
           {/* Navigation buttons */}
           <div className=" bg-background flex justify-between items-center p-5 border-t  ">
@@ -131,7 +177,11 @@ export function WorkoutPlanWizard({ clientId, existingPlan }: WizardProps) {
                 className="cursor-pointer"
                 disabled={isPending}
               >
-                {isPending ? "Zapisywanie..." : "Utwórz Plan"}
+                {isPending
+                  ? "Zapisywanie..."
+                  : editMode
+                    ? "Zapisz zmiany"
+                    : "Utwórz plan"}
               </Button>
             )}
           </div>

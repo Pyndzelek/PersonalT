@@ -49,6 +49,8 @@ import Link from "next/link";
 export default function WorkoutPlanDetails({ planId }: { planId: string }) {
   const { data: workoutPlan, isLoading, error } = useWorkoutPlan(planId);
 
+  console.log("WorkoutPlanDetails - fetched workout plan data:", workoutPlan);
+
   if (isLoading) {
     return (
       <div className="p-8 text-center text-muted-foreground">
@@ -69,10 +71,7 @@ export default function WorkoutPlanDetails({ planId }: { planId: string }) {
 
   return (
     <div className="space-y-6">
-      <Header
-        planId={planId}
-        clientId={workoutPlan.assignedClient[0]?.client.id}
-      />
+      <Header planId={planId} />
 
       <PlanHeader plan={workoutPlan} />
 
@@ -83,7 +82,7 @@ export default function WorkoutPlanDetails({ planId }: { planId: string }) {
   );
 }
 
-function Header({ planId, clientId }: { planId: string; clientId: string }) {
+function Header({ planId }: { planId: string }) {
   const Router = useRouter();
 
   return (
@@ -102,9 +101,7 @@ function Header({ planId, clientId }: { planId: string; clientId: string }) {
           <ArrowLeft className="h-3 w-3" />
           Powrót
         </Button>
-        <Link
-          href={`/dashboard/workout-plans/${planId}/edit?clientId=${clientId}`}
-        >
+        <Link href={`/dashboard/workout-plans/${planId}/edit`}>
           <Button size="sm">
             <Pencil className="h-3 w-3" />
             Edytuj plan
