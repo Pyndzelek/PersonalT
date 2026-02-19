@@ -51,13 +51,6 @@ export function WorkoutPlanWizard({
     },
   });
 
-  // Reset form if existingPlan changes (for edit mode)
-  useEffect(() => {
-    if (existingPlan) {
-      methods.reset(existingPlan);
-    }
-  }, [existingPlan, methods]);
-
   const onSubmit = (data: WorkoutPlanForm) => {
     const payload: CreateWorkoutPlan = {
       clientId,

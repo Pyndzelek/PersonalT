@@ -55,7 +55,7 @@ function PlanHeader({
         <CardAction>
           <Badge variant="outline" className="px-3 py-1 text-sm flex gap-2">
             <CalendarDays className="h-4 w-4" />
-            {durationWeeks} {getWeeksLabel(durationWeeks)}
+            {getWeeksLabel(durationWeeks)}
           </Badge>
         </CardAction>
       </CardHeader>

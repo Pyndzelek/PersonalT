@@ -45,6 +45,7 @@ import {
 } from "../ui/tooltip";
 import { Textarea } from "../ui/textarea";
 import { is } from "zod/v4/locales";
+import { toast } from "sonner";
 
 interface WorkoutExercisesListProps {
   selectedWorkoutIndex: number;
@@ -64,6 +65,19 @@ export default function WorkoutExercises({
     name: `workouts.${selectedWorkoutIndex}.exercises`,
   });
 
+  const [enabled, setEnabled] = useState(false);
+
+  const exerciseIds = fields.map((field) => field.exerciseId);
+  const exerciseQueries = useExercisesByIds(exerciseIds);
+
+  useEffect(() => {
+    const animation = requestAnimationFrame(() => setEnabled(true));
+    return () => {
+      cancelAnimationFrame(animation);
+      setEnabled(false);
+    };
+  }, []);
+
   const handleAddExercise = (exerciseId: string) => {
     append({
       exerciseId,
@@ -79,17 +93,6 @@ export default function WorkoutExercises({
     });
   };
 
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => {
-    const animation = requestAnimationFrame(() => setEnabled(true));
-    return () => {
-      cancelAnimationFrame(animation);
-      setEnabled(false);
-    };
-  }, []);
-
-  const exerciseIds = fields.map((field) => field.exerciseId);
-  const exerciseQueries = useExercisesByIds(exerciseIds);
   const droppableId = `workout-exercises-list-${selectedWorkoutIndex}`;
 
   const onDragEnd = (result: DropResult) => {

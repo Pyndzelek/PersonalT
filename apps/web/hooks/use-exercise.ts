@@ -58,18 +58,18 @@ export function useExercise(id: string) {
 
 export function useExercisesByIds(ids: string[]) {
   const queryClient = useQueryClient();
-  return useQueries({
-    queries: ids.map((id) => ({
-      queryKey: exerciseKeys.detail(id),
+  const uniqueIds = Array.from(new Set(ids));
 
-      //this will try to get data from the list query first instead of making a new request
+  // 2. Pass only unique IDs to useQueries
+  const queryResults = useQueries({
+    queries: uniqueIds.map((id) => ({
+      queryKey: exerciseKeys.detail(id),
       placeholderData: () => {
         const allExercises = queryClient.getQueryData<Exercise[]>(
           exerciseKeys.lists(),
         );
         return allExercises?.find((ex) => ex.id === id);
       },
-
       queryFn: async () => {
         const res = await client.api.exercises[":id"].$get({ param: { id } });
         if (!res.ok) throw new Error("Failed to fetch exercise");
@@ -85,6 +85,10 @@ export function useExercisesByIds(ids: string[]) {
       enabled: !!id,
       staleTime: 1000 * 60 * 30,
     })),
+  });
+  return ids.map((id) => {
+    const uniqueIndex = uniqueIds.indexOf(id);
+    return queryResults[uniqueIndex];
   });
 }
 

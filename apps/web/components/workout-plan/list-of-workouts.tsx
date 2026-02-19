@@ -18,7 +18,7 @@ import {
 import { WorkoutPlanForm } from "@repo/db/validation";
 import { useExercisesByIds } from "@/hooks/use-exercise";
 import { useMemo } from "react";
-import { getMuscleLabel } from "@/lib/polish-language";
+import { getExercisesLabel, getMuscleLabel } from "@/lib/polish-language";
 import { Repeat, StickyNote } from "lucide-react";
 
 interface ListOfWorkoutsProps {
@@ -82,7 +82,7 @@ export default function ListOfWorkouts({ workouts }: ListOfWorkoutsProps) {
                   )}
                 </div>
                 <Badge variant="secondary">
-                  {workout.exercises.length} ćwiczeń
+                  {getExercisesLabel(workout.exercises.length)}
                 </Badge>
               </div>
             </CardHeader>
