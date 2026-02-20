@@ -44,8 +44,6 @@ import {
   TooltipTrigger,
 } from "../ui/tooltip";
 import { Textarea } from "../ui/textarea";
-import { is } from "zod/v4/locales";
-import { toast } from "sonner";
 
 interface WorkoutExercisesListProps {
   selectedWorkoutIndex: number;

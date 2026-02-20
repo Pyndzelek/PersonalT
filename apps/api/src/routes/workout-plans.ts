@@ -167,11 +167,16 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
 
             // Create Exercises for this Workout
             if (exercises && exercises.length > 0) {
-              const exerciseRow = exercises.map((ex) => {
-                const { tempId: _t, ...cleanExerciseData } = ex;
+              const exerciseRow = exercises.map((ex, index) => {
+                const {
+                  tempId: _t,
+                  orderIndex: _ignored,
+                  ...cleanExerciseData
+                } = ex;
                 return {
                   ...cleanExerciseData,
                   workoutId: newWorkout.id,
+                  orderIndex: index,
                   // Ensure weight/reps are strings/numbers as DB expects
                   weight: cleanExerciseData.weight
                     ? String(cleanExerciseData.weight)
@@ -269,11 +274,16 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
               .returning();
 
             if (exercises && exercises.length > 0) {
-              const exerciseRow = exercises.map((ex) => {
-                const { tempId: _t, ...cleanExerciseData } = ex;
+              const exerciseRow = exercises.map((ex, index) => {
+                const {
+                  tempId: _t,
+                  orderIndex: _ignored,
+                  ...cleanExerciseData
+                } = ex;
                 return {
                   ...cleanExerciseData,
                   workoutId: newWorkout.id,
+                  orderIndex: index,
                   weight: cleanExerciseData.weight
                     ? String(cleanExerciseData.weight)
                     : null,
