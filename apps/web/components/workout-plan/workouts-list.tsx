@@ -1,9 +1,15 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { FieldError, useFieldArray, useFormContext } from "react-hook-form";
 import { Plus, GripVertical, FileDown, Trash2 } from "lucide-react";
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  DropResult,
+} from "@hello-pangea/dnd";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -25,6 +31,7 @@ export default function WorkoutsList({
   const {
     control,
     watch,
+    setValue,
     formState: { errors },
   } = useFormContext<WorkoutPlanForm>();
   const workoutsError = errors.workouts as unknown as FieldError;
@@ -33,6 +40,26 @@ export default function WorkoutsList({
     control,
     name: "workouts",
   });
+  // Hydration fix for drag and drop
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    const animation = requestAnimationFrame(() => setEnabled(true));
+    return () => {
+      cancelAnimationFrame(animation);
+      setEnabled(false);
+    };
+  }, []);
+
+  // Sync orderIndex property after drag-and-drop, add, or remove
+  useEffect(() => {
+    fields.forEach((field, index) => {
+      if (field.orderIndex !== index) {
+        setValue(`workouts.${index}.orderIndex`, index, {
+          shouldDirty: true,
+        });
+      }
+    });
+  }, [fields, setValue]);
 
   const handleCreateWorkout = () => {
     append({
@@ -41,7 +68,6 @@ export default function WorkoutsList({
       orderIndex: fields.length,
       exercises: [],
     });
-    // Automatically select the new workout
     onSelect(fields.length);
   };
 
@@ -52,7 +78,6 @@ export default function WorkoutsList({
       return;
     }
     remove(index);
-    // Adjust selection if deleted the active one
     if (selectedWorkoutIndex === index) {
       onSelect(Math.max(0, index - 1));
     } else if (selectedWorkoutIndex !== null && selectedWorkoutIndex > index) {
@@ -60,10 +85,30 @@ export default function WorkoutsList({
     }
   };
 
+  const onDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+    const src = result.source.index;
+    const dest = result.destination.index;
+
+    move(src, dest);
+
+    // Smart shift: Keep the currently selected workout active even if it moves
+    if (selectedWorkoutIndex === src) {
+      onSelect(dest);
+    } else if (selectedWorkoutIndex !== null) {
+      if (src < selectedWorkoutIndex && dest >= selectedWorkoutIndex) {
+        onSelect(selectedWorkoutIndex - 1);
+      } else if (src > selectedWorkoutIndex && dest <= selectedWorkoutIndex) {
+        onSelect(selectedWorkoutIndex + 1);
+      }
+    }
+  };
+
   const handleImportTemplate = () => {
-    // Logic to open template modal  go here
     console.log("Open template modal");
   };
+
+  if (!enabled) return null;
 
   return (
     <div
@@ -81,74 +126,8 @@ export default function WorkoutsList({
           </span>
         </div>
 
-        <div className="space-y-2 pb-2">
-          {fields.map((field, index) => {
-            const watchedTitle = watch(`workouts.${index}.title`);
-            const exercisesCount =
-              watch(`workouts.${index}.exercises`)?.length || 0;
-
-            return (
-              <div
-                key={field.id}
-                onClick={() => onSelect(index)}
-                className={cn(
-                  "group relative flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all shadow-sm select-none",
-                  selectedWorkoutIndex === index
-                    ? "bg-gray-100 border-primary ring-primary shadow-sm"
-                    : "bg-card hover:bg-accent/50 hover:border-primary/50",
-                )}
-              >
-                {/* Drag Handle (Visual only for now) */}
-                <GripVertical
-                  className={cn(
-                    "h-4 w-4 transition-colors",
-                    selectedWorkoutIndex === index
-                      ? "text-primary/50"
-                      : "text-muted-foreground/30",
-                  )}
-                />
-
-                <div>
-                  <p
-                    className={cn(
-                      "font-medium text-sm truncate transition-colors",
-                      selectedWorkoutIndex === index
-                        ? "text-primary"
-                        : "text-foreground",
-                    )}
-                  >
-                    {watchedTitle || `Trening ${index + 1}`}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {exercisesCount}{" "}
-                    {exercisesCount === 1
-                      ? "ćwiczenie"
-                      : exercisesCount > 1 && exercisesCount < 5
-                        ? "ćwiczenia"
-                        : "ćwiczeń"}
-                  </p>
-                </div>
-
-                {/* Delete Button */}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className={cn(
-                    "h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer absolute right-2 top-1/2 -translate-y-1/2",
-                    selectedWorkoutIndex === index && "opacity-100",
-                  )}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteWorkout(index);
-                  }}
-                >
-                  <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive/80" />
-                </Button>
-              </div>
-            );
-          })}
-
-          {fields.length === 0 && (
+        <div className="pb-2">
+          {fields.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <p className={cn("text-sm", workoutsError && "text-destructive")}>
                 Brak sesji
@@ -162,6 +141,107 @@ export default function WorkoutsList({
                 Dodaj nowy trening aby rozpocząć
               </p>
             </div>
+          ) : (
+            <DragDropContext onDragEnd={onDragEnd}>
+              <Droppable droppableId="workouts-list">
+                {(provided) => (
+                  <div
+                    {...provided.droppableProps}
+                    ref={provided.innerRef}
+                    className="flex flex-col gap-2"
+                  >
+                    {fields.map((field, index) => {
+                      const watchedTitle = watch(`workouts.${index}.title`);
+                      const exercisesCount =
+                        watch(`workouts.${index}.exercises`)?.length || 0;
+
+                      return (
+                        <Draggable
+                          key={field.id}
+                          draggableId={field.id}
+                          index={index}
+                        >
+                          {(provided, snapshot) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.draggableProps}
+                              style={provided.draggableProps.style}
+                              className="outline-none"
+                            >
+                              <div
+                                onClick={() => onSelect(index)}
+                                className={cn(
+                                  "group relative flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all shadow-sm select-none",
+                                  selectedWorkoutIndex === index
+                                    ? "bg-gray-100 border-primary ring-primary shadow-sm"
+                                    : "bg-card hover:bg-accent/50 hover:border-primary/50",
+                                  snapshot.isDragging &&
+                                    "bg-muted shadow-xl border-primary/50 z-50 ring-1 ring-primary/20",
+                                )}
+                              >
+                                {/* Drag Handle */}
+                                <div
+                                  {...provided.dragHandleProps}
+                                  className="p-1 -ml-2 rounded hover:bg-muted/80 cursor-grab active:cursor-grabbing"
+                                >
+                                  <GripVertical
+                                    className={cn(
+                                      "h-4 w-4 transition-colors",
+                                      selectedWorkoutIndex === index
+                                        ? "text-primary/50"
+                                        : "text-muted-foreground/30",
+                                    )}
+                                  />
+                                </div>
+
+                                <div>
+                                  <p
+                                    className={cn(
+                                      "font-medium text-sm truncate transition-colors",
+                                      selectedWorkoutIndex === index
+                                        ? "text-primary"
+                                        : "text-foreground",
+                                    )}
+                                  >
+                                    {watchedTitle || `Trening ${index + 1}`}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {exercisesCount}{" "}
+                                    {exercisesCount === 1
+                                      ? "ćwiczenie"
+                                      : exercisesCount > 1 && exercisesCount < 5
+                                        ? "ćwiczenia"
+                                        : "ćwiczeń"}
+                                  </p>
+                                </div>
+
+                                {/* Delete Button */}
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className={cn(
+                                    "h-6 w-6 opacity-0 group-hover:opacity-100 hover:bg-destructive/20 transition-opacity cursor-pointer absolute right-2 top-1/2 -translate-y-1/2",
+                                    selectedWorkoutIndex === index &&
+                                      "opacity-100",
+                                  )}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteWorkout(index);
+                                  }}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5 text-muted-foreground hover:text-destructive/80" />
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                        </Draggable>
+                      );
+                    })}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
           )}
         </div>
       </div>
