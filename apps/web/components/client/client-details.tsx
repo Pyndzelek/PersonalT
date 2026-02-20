@@ -22,7 +22,6 @@ import { Separator } from "@/components/ui/separator";
 import ClientHeader from "./client-header";
 import Link from "next/link";
 import { formatDate } from "@/lib/utils";
-import { useDeleteWorkoutPlan } from "@/hooks/use-workout-plan";
 
 interface ClientDetailsProps {
   clientId: string;

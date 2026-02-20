@@ -3,7 +3,6 @@
 import { useWorkoutPlan } from "@/hooks/use-workout-plan";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -28,12 +27,15 @@ import {
 import {
   ArrowLeft,
   CalendarDays,
+  Delete,
   Dumbbell,
   ListChecks,
+  Loader2,
   Pencil,
   Repeat,
   StickyNote,
   TableProperties,
+  Trash,
   User,
 } from "lucide-react";
 import { WorkoutPlanDetail } from "@repo/db/validation";
@@ -42,12 +44,28 @@ import { formatDate } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useDeleteWorkoutPlan } from "@/hooks/use-workout-plan";
+import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 // This component displays the details of a workout plan
 // including its workouts and exercises and assigned client
 
 export default function WorkoutPlanDetails({ planId }: { planId: string }) {
+  const router = useRouter();
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
   const { data: workoutPlan, isLoading, error } = useWorkoutPlan(planId);
+  const { mutate: deletePlan, isPending: isDeleting } = useDeleteWorkoutPlan();
 
   console.log("WorkoutPlanDetails - fetched workout plan data:", workoutPlan);
 
@@ -67,22 +85,48 @@ export default function WorkoutPlanDetails({ planId }: { planId: string }) {
     );
   }
 
+  const confirmDelete = () => {
+    deletePlan(planId, {
+      onSuccess: () => {
+        setIsDeleteDialogOpen(false);
+        router.back();
+      },
+    });
+  };
+
   const { workouts } = workoutPlan;
 
   return (
     <div className="space-y-6">
-      <Header planId={planId} />
+      <Header
+        planId={planId}
+        handleDelete={() => setIsDeleteDialogOpen(true)}
+      />
 
       <PlanHeader plan={workoutPlan} />
 
       <Separator />
 
       <WorkoutPlanWorkoutsList workouts={workouts} />
+
+      <ConfirmationDialog
+        isOpen={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        workoutPlanTitle={workoutPlan.title}
+        confirmDelete={confirmDelete}
+        isDeleting={isDeleting}
+      />
     </div>
   );
 }
 
-function Header({ planId }: { planId: string }) {
+function Header({
+  planId,
+  handleDelete,
+}: {
+  planId: string;
+  handleDelete: () => void;
+}) {
   const Router = useRouter();
 
   return (
@@ -102,11 +146,19 @@ function Header({ planId }: { planId: string }) {
           Powrót
         </Button>
         <Link href={`/dashboard/workout-plans/${planId}/edit`}>
-          <Button size="sm">
+          <Button size="sm" className="cursor-pointer">
             <Pencil className="h-3 w-3" />
             Edytuj plan
           </Button>
         </Link>
+        <Button
+          size="sm"
+          className="cursor-pointer"
+          variant="outline"
+          onClick={handleDelete}
+        >
+          <Trash className="h-3 w-3 text-destructive" />
+        </Button>
       </div>
     </div>
   );
@@ -362,5 +414,55 @@ function Label({ text, icon }: { text: string; icon: React.ReactNode }) {
     <span className="text-xs font-semibold uppercase text-muted-foreground flex items-center gap-1.5">
       {icon} {text}
     </span>
+  );
+}
+
+interface ConfirmationDialogProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  workoutPlanTitle?: string;
+  confirmDelete: () => void;
+  isDeleting: boolean;
+}
+
+function ConfirmationDialog({
+  isOpen,
+  onOpenChange,
+  workoutPlanTitle,
+  confirmDelete,
+  isDeleting,
+}: ConfirmationDialogProps) {
+  return (
+    <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            Czy na pewno chcesz usunąć ten plan treningowy?
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            Tej operacji nie można cofnąć. Plan{" "}
+            <strong>{workoutPlanTitle}</strong> zostanie trwale usunięty z bazy
+            danych. Jeśli jacyś klienci mają aktualnie przypisany ten plan,
+            zostanie on odpięty.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={isDeleting}>Anuluj</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+              e.preventDefault();
+              confirmDelete();
+            }}
+            disabled={isDeleting}
+            className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+          >
+            {isDeleting ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : null}
+            {isDeleting ? "Usuwanie..." : "Usuń plan"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
