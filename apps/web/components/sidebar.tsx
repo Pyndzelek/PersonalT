@@ -11,7 +11,7 @@ import SignOutButton from "./auth/sign-out-button";
 const navItems = [
   {
     href: "/dashboard",
-    label: "Panel Główny",
+    label: "Panel główny",
     icon: LayoutDashboard,
   },
   {
@@ -21,7 +21,7 @@ const navItems = [
   },
   {
     href: "/dashboard/exercises",
-    label: "Biblioteka Ćwiczeń",
+    label: "Biblioteka ćwiczeń",
     icon: Dumbbell,
   },
   {

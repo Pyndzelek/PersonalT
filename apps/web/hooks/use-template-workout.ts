@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { client } from "@/lib/client";
 import type {
   NewWorkoutTemplatePayload,
+  WorkoutInput,
   WorkoutTemplate,
 } from "@repo/db/validation";
 import { toast } from "sonner";
@@ -71,6 +72,50 @@ export function useWorkoutTemplate(id?: string) {
     enabled: !!id,
     staleTime: 1000 * 60 * 10,
     retry: false,
+  });
+}
+
+// This is a specialized hook for importing a template workout as a WorkoutInput shape
+// Used in wokrout plan creation when user wants to import a template workout directly into the plan
+export function useImportWorkoutTemplate() {
+  return useMutation<WorkoutInput, Error, string>({
+    mutationFn: async (id: string) => {
+      if (!id) throw new Error("No ID provided");
+
+      const res = await client.api["template-workouts"][":id"].$get({
+        param: { id },
+      });
+
+      if (!res.ok) throw new Error("Failed to fetch workout template");
+
+      const rawData = await res.json();
+
+      // Transform exactly into the WorkoutInput shape
+      const transformed: WorkoutInput = {
+        tempId: crypto.randomUUID(), // Generate for DND stability
+        title: rawData.title,
+        description: rawData.description || "",
+        orderIndex: 0, // This will be safely overridden when appended
+        exercises:
+          rawData.exercises?.map((joinRow: any, index: number) => ({
+            tempId: crypto.randomUUID(), // Generate for DND stability
+            exerciseId: joinRow.exercise.id,
+            orderIndex: index,
+            sets: joinRow.sets || 3,
+            reps: joinRow.reps || "10",
+            weight: joinRow.weight ? Number(joinRow.weight) : null,
+            tempo: joinRow.tempo || null,
+            restSeconds: joinRow.restSeconds
+              ? Number(joinRow.restSeconds)
+              : null,
+            rir: joinRow.rir ? Number(joinRow.rir) : null,
+            notes: joinRow.notes || null,
+            advancedConfig: joinRow.advancedConfig || null,
+          })) || [],
+      };
+
+      return transformed;
+    },
   });
 }
 

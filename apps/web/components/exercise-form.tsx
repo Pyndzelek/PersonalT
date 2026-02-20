@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/select";
 
 import { useCreateExercise, useUpdateExercise } from "@/hooks/use-exercise";
-import { getMuscleLabel } from "@/lib/muscle-polish-language";
+import { getMuscleLabel } from "@/lib/polish-language";
 
 interface ExerciseFormProps {
   initialData?: Exercise | null;

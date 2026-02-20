@@ -39,7 +39,7 @@ import {
   PlayCircle,
 } from "lucide-react";
 import { ExerciseDialog } from "./exercise-dialog";
-import { getMuscleLabel } from "@/lib/muscle-polish-language";
+import { getMuscleLabel } from "@/lib/polish-language";
 
 export default function ExercisesList() {
   const { data: exercises, isLoading, isError } = useExercises();

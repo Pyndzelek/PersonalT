@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { eq, and, desc, sql, inArray } from "drizzle-orm";
+import { eq, and, desc, sql, inArray, asc } from "drizzle-orm";
 import type { InferInsertModel } from "drizzle-orm";
 
 import { db } from "@repo/db/client";
@@ -89,7 +89,7 @@ export const workoutTemplatesRoute = new Hono<AuthEnv>()
         )
         .where(eq(workoutTemplate.trainerId, user.id))
         .groupBy(workoutTemplate.id)
-        .orderBy(desc(workoutTemplate.createdAt));
+        .orderBy(asc(workoutTemplate.createdAt));
 
       return c.json(data);
     } catch (err) {
