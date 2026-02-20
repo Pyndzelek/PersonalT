@@ -37,8 +37,9 @@ export function WorkoutPlanWizard({
 }: WizardProps) {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(1);
-  const { mutate: createPlan, isPending } = useCreateWorkoutPlan();
-  const { mutate: updatePlan } = useUpdateWorkoutPlan();
+  const { mutate: createPlan, isPending: isCreating } = useCreateWorkoutPlan();
+  const { mutate: updatePlan, isPending: isUpdating } = useUpdateWorkoutPlan();
+  const isPending = isCreating || isUpdating;
   const editMode = !!existingPlan;
 
   const methods = useForm<WorkoutPlanForm>({
