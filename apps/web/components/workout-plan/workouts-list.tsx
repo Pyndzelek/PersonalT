@@ -17,7 +17,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { WorkoutPlanForm } from "@repo/db/validation";
+import { WorkoutInput, WorkoutPlanForm } from "@repo/db/validation";
 import { ImportTemplateDialog } from "./import-template-workout-dialog";
 
 interface WorkoutsListProps {
@@ -106,8 +106,15 @@ export default function WorkoutsList({
     }
   };
 
-  const handleImportTemplate = () => {
-    console.log("Open template modal");
+  const handleImportTemplate = (templateWorkout: WorkoutInput) => {
+    const newIndex = fields.length;
+
+    append({
+      ...templateWorkout,
+      orderIndex: newIndex,
+    });
+
+    onSelect(newIndex);
   };
 
   if (!enabled) return null;
@@ -225,6 +232,7 @@ export default function WorkoutsList({
                                   <Button
                                     variant="ghost"
                                     size="icon"
+                                    type="button"
                                     className={cn(
                                       "h-6 w-6 opacity-0 group-hover:opacity-100 hover:bg-destructive/20 transition-opacity cursor-pointer absolute right-2 top-1/2 -translate-y-1/2",
                                       selectedWorkoutIndex === index &&
@@ -259,6 +267,7 @@ export default function WorkoutsList({
                 <Button
                   onClick={() => setIsTemplateModalOpen(true)}
                   variant="outline"
+                  type="button"
                   size="sm"
                   className="w-full text-xs h-8 px-0 "
                 >
@@ -272,6 +281,7 @@ export default function WorkoutsList({
           <Button
             onClick={handleCreateWorkout}
             size="sm"
+            type="button"
             className="w-full text-xs h-8"
           >
             <Plus className="mr-1.5 h-3 w-3" /> Dodaj

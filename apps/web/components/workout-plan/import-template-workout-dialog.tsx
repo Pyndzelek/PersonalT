@@ -11,12 +11,15 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Dumbbell, Loader2 } from "lucide-react";
 import type { WorkoutInput } from "@repo/db/validation";
-import { useWorkoutTemplates } from "@/hooks/use-template-workout";
+import {
+  useImportWorkoutTemplate,
+  useWorkoutTemplates,
+} from "@/hooks/use-template-workout";
 
 interface ImportTemplateDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  onImport: () => void;
+  onImport: (templateWorkout: WorkoutInput) => void;
 }
 
 export function ImportTemplateDialog({
@@ -25,20 +28,17 @@ export function ImportTemplateDialog({
   onImport,
 }: ImportTemplateDialogProps) {
   const { data: templates, isLoading } = useWorkoutTemplates();
+  const { mutateAsync: fetchTemplate, isPending } = useImportWorkoutTemplate();
 
-  const handleSelectTemplate = (workoutID: string) => {
-    const formattedWorkouts: WorkoutInput[] = templateWorkouts.map(
-      (w, index) => ({
-        title: w.title,
-        description: w.description || "",
-        orderIndex: 0, // This will be recalculated by the parent
-        exercises: w.exercises || [],
-        tempId: crypto.randomUUID(),
-      }),
-    );
-
-    onImport(formattedWorkouts);
-    onOpenChange(false);
+  const handleSelectTemplate = async (templateId: string) => {
+    try {
+      // 1. Fetch and transform the data on click
+      const templateData = await fetchTemplate(templateId);
+      onImport(templateData);
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Failed to import template:", error);
+    }
   };
 
   return (
@@ -52,7 +52,7 @@ export function ImportTemplateDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[400px] mt-4">
+        <ScrollArea className="max-h-100 mt-4">
           {isLoading ? (
             <div className="flex justify-center p-8">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
