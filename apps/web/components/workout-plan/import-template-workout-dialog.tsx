@@ -32,7 +32,6 @@ export function ImportTemplateDialog({
 
   const handleSelectTemplate = async (templateId: string) => {
     try {
-      // 1. Fetch and transform the data on click
       const templateData = await fetchTemplate(templateId);
       onImport(templateData);
       onOpenChange(false);
@@ -47,8 +46,8 @@ export function ImportTemplateDialog({
         <DialogHeader>
           <DialogTitle>Zaimportuj z szablonu</DialogTitle>
           <DialogDescription>
-            Wybierz gotowy szablon. Jego treningi zostaną dodane do obecnego
-            planu.
+            Wybierz gotowy Trening. Zostanie on dodany do planu treningowego i
+            będziesz mógł go dowolnie edytować.
           </DialogDescription>
         </DialogHeader>
 
@@ -56,6 +55,13 @@ export function ImportTemplateDialog({
           {isLoading ? (
             <div className="flex justify-center p-8">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          ) : isPending ? (
+            <div className="flex justify-center p-8">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <p className="ml-2 text-sm text-muted-foreground">
+                Importowanie...
+              </p>
             </div>
           ) : (
             <div className="flex flex-col gap-2 pr-4">
@@ -73,9 +79,6 @@ export function ImportTemplateDialog({
                       <p className="font-medium text-sm">{template.title}</p>
                     </div>
                   </div>
-                  <Button variant="secondary" size="sm">
-                    Wybierz
-                  </Button>
                 </div>
               ))}
             </div>

@@ -114,7 +114,7 @@ export function WorkoutPlanWizard({
   };
 
   return (
-    <div className="h-full flex flex-col pt-5 px-5 ">
+    <div className="h-full flex flex-col pt-5 px-5 overflow-hidden">
       {/* Progress Bar na górze */}
       <Header currentStep={currentStep} />
 
@@ -122,30 +122,13 @@ export function WorkoutPlanWizard({
         <form
           id="workout-plan-form"
           onSubmit={methods.handleSubmit(onSubmit)}
-          className="flex-1 flex flex-col  "
+          className="flex-1 flex flex-col overflow-hidden"
         >
           <div className="flex-1 overflow-y-auto -mx-1 px-1 my-5">
             {currentStep === 1 && <StepBasicInfo />}
             {currentStep === 2 && <StepWorkouts />}
             {currentStep === 3 && <StepReview />}
           </div>
-          <details className="mt-4 p-4 bg-muted rounded-lg">
-            <summary className="cursor-pointer font-mono text-sm">
-              Form Debug Info
-            </summary>
-            <pre className="mt-2 text-xs overflow-auto">
-              {JSON.stringify(
-                {
-                  values: methods.watch(),
-                  errors: methods.formState.errors,
-                  isValid: methods.formState.isValid,
-                  isDirty: methods.formState.isDirty,
-                },
-                null,
-                2,
-              )}
-            </pre>
-          </details>
 
           {/* Navigation buttons */}
           <div className=" bg-background flex justify-between items-center p-5 border-t  ">
