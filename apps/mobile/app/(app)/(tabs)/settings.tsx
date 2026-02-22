@@ -7,8 +7,8 @@ import {
   Text,
   View,
 } from "react-native";
-import { Colors } from "../../../constants/colors";
-import useAuth from "@/hooks/useAuth";
+import { colors } from "@/src/theme";
+import useAuth from "@/src/hooks/useAuth";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Settings() {
@@ -84,7 +84,7 @@ export default function Settings() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
@@ -96,35 +96,35 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: Colors.text,
+    color: colors.textPrimary,
     marginBottom: 16,
   },
   card: {
-    backgroundColor: Colors.card,
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   infoRow: {
     paddingVertical: 12,
   },
   label: {
     fontSize: 14,
-    color: Colors.textMuted,
+    color: colors.textSecondary,
     marginBottom: 4,
   },
   value: {
     fontSize: 16,
-    color: Colors.text,
+    color: colors.textPrimary,
     fontWeight: "500",
   },
   divider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
   },
   signOutButton: {
-    backgroundColor: "#ef4444",
+    backgroundColor: colors.warning,
     borderRadius: 12,
     padding: 16,
     alignItems: "center",
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   signOutText: {
-    color: "#fff",
+    color: colors.textPrimary,
     fontSize: 16,
     fontWeight: "bold",
   },

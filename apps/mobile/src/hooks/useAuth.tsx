@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSession, authClient } from "@/lib/auth-client";
+import { useSession, authClient } from "@/src/lib/auth-client";
 import { signUpSchema, signInSchema } from "@repo/db/validation";
 import type { SignUpInput, SignInInput } from "@repo/db/validation";
 
@@ -29,7 +29,7 @@ export default function useAuth() {
           validation.error.issues.map((err) => ({
             field: err.path[0] as keyof SignInInput,
             message: err.message,
-          }))
+          })),
         );
         return false;
       }
@@ -65,7 +65,7 @@ export default function useAuth() {
           validation.error.issues.map((err) => ({
             field: err.path[0] as keyof SignUpInput,
             message: err.message,
-          }))
+          })),
         );
         return false;
       }

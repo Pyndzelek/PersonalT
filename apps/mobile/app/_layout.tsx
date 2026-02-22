@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
-import useAuth from "@/hooks/useAuth";
+import useAuth from "@/src/hooks/useAuth";
 
 function RootLayoutNav() {
   const { isAuthenticated, isSessionLoading } = useAuth();

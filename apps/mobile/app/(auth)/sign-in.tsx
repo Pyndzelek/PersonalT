@@ -11,8 +11,8 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
-import { Colors } from "@/constants/colors";
-import useAuth from "@/hooks/useAuth";
+import { colors } from "@/src/theme";
+import useAuth from "@/src/hooks/useAuth";
 
 export default function SignIn() {
   const { signIn, isLoading, errors, clearErrors } = useAuth();
@@ -53,7 +53,7 @@ export default function SignIn() {
               <TextInput
                 style={[styles.input, getError("email") && styles.inputError]}
                 placeholder="hello@example.com"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textSecondary}
                 value={email}
                 onChangeText={(text) => {
                   setEmail(text);
@@ -76,7 +76,7 @@ export default function SignIn() {
                   getError("password") && styles.inputError,
                 ]}
                 placeholder="********"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textSecondary}
                 value={password}
                 onChangeText={(text) => {
                   setPassword(text);
@@ -116,7 +116,7 @@ export default function SignIn() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
@@ -129,12 +129,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: "bold",
-    color: Colors.text,
+    color: colors.textPrimary,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: Colors.textMuted,
+    color: colors.textSecondary,
   },
   form: {
     marginBottom: 24,
@@ -145,34 +145,34 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: Colors.text,
+    color: colors.textPrimary,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: Colors.card,
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: Colors.text,
+    color: colors.textPrimary,
   },
   inputError: {
-    borderColor: "#ef4444",
+    borderColor: colors.error,
   },
   errorText: {
-    color: "#ef4444",
+    color: colors.error,
     fontSize: 12,
     marginTop: 4,
   },
   errorTextGlobal: {
-    color: "#ef4444",
+    color: colors.error,
     fontSize: 14,
     marginTop: 8,
     fontWeight: "500",
   },
   button: {
-    backgroundColor: Colors.primary,
+    backgroundColor: colors.primary,
     borderRadius: 12,
     padding: 16,
     alignItems: "center",
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   buttonText: {
-    color: "#fff",
+    color: colors.textPrimary,
     fontSize: 16,
     fontWeight: "bold",
   },
@@ -192,11 +192,11 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   footerText: {
-    color: Colors.textMuted,
+    color: colors.textSecondary,
     fontSize: 14,
   },
   link: {
-    color: Colors.primary,
+    color: colors.primary,
     fontWeight: "bold",
     fontSize: 14,
   },
