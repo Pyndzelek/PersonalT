@@ -1,9 +1,28 @@
 import { Stack } from "expo-router";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import useAuth from "@/src/hooks/useAuth";
+import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
 
 function RootLayoutNav() {
   const { isAuthenticated, isSessionLoading } = useAuth();
+
+  const [loaded, error] = useFonts({
+    "Inter-Medium": require("../assets/fonts/Inter-Medium.ttf"),
+    "Inter-ExtraBold": require("../assets/fonts/Inter-ExtraBold.ttf"),
+    "PlayFairDisplay-Bold": require("../assets/fonts/PlayFairDisplay-Bold.ttf"),
+  });
+
+  useEffect(() => {
+    if (loaded || error) {
+      SplashScreen.hideAsync();
+    }
+  }, [loaded, error]);
+
+  if (!loaded && !error) {
+    return null;
+  }
 
   if (isSessionLoading) {
     return (
