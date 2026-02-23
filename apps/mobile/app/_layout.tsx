@@ -4,6 +4,7 @@ import useAuth from "@/src/hooks/useAuth";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { colors } from "@/src/theme";
 
 function RootLayoutNav() {
   const { isAuthenticated, isSessionLoading } = useAuth();
@@ -33,9 +34,19 @@ function RootLayoutNav() {
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
       <Stack.Protected guard={isAuthenticated}>
-        <Stack.Screen name="(app)/(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="(app)/(tabs)"
+          options={{
+            headerShown: false,
+          }}
+        />
       </Stack.Protected>
 
       <Stack.Protected guard={!isAuthenticated}>

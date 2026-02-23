@@ -12,11 +12,19 @@ export default function TabsLayout() {
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="settings">
-        <Label>Ustawienia</Label>
+      <NativeTabs.Trigger name="library">
+        <Label>Biblioteka</Label>
         <Icon
           selectedColor={colors.primary}
-          sf={{ default: "gearshape", selected: "gearshape.fill" }}
+          sf={{ default: "book", selected: "book.fill" }}
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="settings">
+        <Label>Profil</Label>
+        <Icon
+          selectedColor={colors.primary}
+          sf={{ default: "person", selected: "person.fill" }}
         />
       </NativeTabs.Trigger>
     </NativeTabs>

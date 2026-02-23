@@ -1,6 +1,6 @@
 import theme, { colors, spacing } from "@/src/theme";
 import useAuth from "@/src/hooks/useAuth";
-import { Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { Button } from "@/src/components/button";
 import { Typography } from "@/src/components/typoghraphy";
 import { Card } from "@/src/components/card";
@@ -9,14 +9,10 @@ import WorkoutSummaryCard from "@/src/components/workout-card";
 export default function Index() {
   const { user } = useAuth();
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: colors.background,
-        paddingHorizontal: spacing.md,
-      }}
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      showsVerticalScrollIndicator={false}
+      style={{ padding: spacing.lg, backgroundColor: colors.background }}
     >
       <WorkoutSummaryCard />
       <Card variant="default" padding="lg" style={{ marginTop: spacing.lg }}>
@@ -28,6 +24,6 @@ export default function Index() {
           style={{ marginTop: spacing.sm }}
         />
       </Card>
-    </View>
+    </ScrollView>
   );
 }

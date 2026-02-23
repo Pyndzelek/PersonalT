@@ -10,7 +10,7 @@ export default function WorkoutSummaryCard() {
     <LinearGradient
       // A subtle fade from a dark, warm gold/brown into pure OLED black
       colors={["#2A1D0D", "#121212", "#050505"]}
-      start={{ x: 0.7, y: 0.2 }}
+      start={{ x: 0.7, y: 0.3 }}
       end={{ x: 0.3, y: 1 }}
       style={styles.cardContainer}
     >
