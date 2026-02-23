@@ -56,7 +56,7 @@ export const Card: React.FC<CardProps> = ({
   };
 
   const baseStyle: ViewStyle = {
-    borderRadius: theme.rounded.lg, // 14pt squircle
+    borderRadius: theme.rounded.xl, // 14pt squircle
     padding: resolvedPadding,
     overflow: "hidden",
     ...getVariantStyles(),

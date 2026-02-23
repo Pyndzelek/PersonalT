@@ -1,92 +1,96 @@
 import React from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
-import theme from "../theme";
+import theme, { colors, rounded, shadows, spacing } from "../theme";
 
 export default function WorkoutSummaryCard() {
   return (
     // Replaced standard View with LinearGradient for the premium background
-    <LinearGradient
-      // A subtle fade from a dark, warm gold/brown into pure OLED black
-      colors={["#2A1D0D", "#121212", "#050505"]}
-      start={{ x: 0.7, y: 0.3 }}
-      end={{ x: 0.3, y: 1 }}
-      style={styles.cardContainer}
-    >
-      {/* 1. TAG ROW */}
-      <View style={styles.tagRow}>
-        <View style={styles.dot} />
-        <Text style={styles.tagText}>DAY 2 · LEGS DAY</Text>
-      </View>
-
-      {/* 2. HEADER SECTION (Using the new Display Serif Font) */}
-      <Text style={styles.title}>Legs</Text>
-      <Text style={styles.subtitle}>4 exercises — estimated 45 min</Text>
-
-      {/* 3. DATA ROW */}
-      <View style={styles.dataContainer}>
-        <View style={styles.dataColumn}>
-          <Text style={styles.dataValue}>4</Text>
-          <Text style={styles.dataLabel}>EXERCISES</Text>
+    <View style={{ ...shadows.accentGlow }}>
+      <LinearGradient
+        // A subtle fade from a dark, warm gold/brown into pure OLED black
+        colors={["#2A1D0D", "#241708", "#170e03"]}
+        start={{ x: 1, y: 0.2 }}
+        end={{ x: 0.3, y: 0.7 }}
+        style={styles.cardContainer}
+      >
+        {/* 1. TAG ROW */}
+        <View style={styles.tagRow}>
+          <View style={styles.dot} />
+          <Text style={styles.tagText}>DZIEŃ 2 </Text>
         </View>
 
-        <View style={styles.verticalDivider} />
+        {/* 2. HEADER SECTION (Using the new Display Serif Font) */}
+        <Text style={styles.title}>Legs</Text>
+        <Text style={styles.subtitle} numberOfLines={1}>
+          dzień poświęcony dolnym partiom ciała czworogłowym, dwugłowym,
+          pośladkom i łydkom.
+        </Text>
 
-        <View style={styles.dataColumn}>
-          <Text style={styles.dataValue}>9</Text>
-          <Text style={styles.dataLabel}>SETS</Text>
+        {/* 3. DATA ROW */}
+        <View style={styles.dataContainer}>
+          <View style={styles.dataColumn}>
+            <Text style={styles.dataValue}>4</Text>
+            <Text style={styles.dataLabel}>ĆWICZENIA</Text>
+          </View>
+
+          <View style={styles.verticalDivider} />
+
+          <View style={styles.dataColumn}>
+            <Text style={styles.dataValue}>9</Text>
+            <Text style={styles.dataLabel}>SERII</Text>
+          </View>
+
+          <View style={styles.verticalDivider} />
+
+          <View style={styles.dataColumn}>
+            <Text style={styles.dataValue}>45'</Text>
+            <Text style={styles.dataLabel}>EST.</Text>
+          </View>
         </View>
 
-        <View style={styles.verticalDivider} />
+        {/* 4. ACTION ROW */}
+        <View style={styles.actionRow}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.startButton,
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <Ionicons
+              name="play"
+              size={20}
+              color={colors.textPrimary}
+              style={{ marginRight: 6 }}
+            />
+            <Text style={styles.startButtonText}>Start</Text>
+          </Pressable>
 
-        <View style={styles.dataColumn}>
-          <Text style={styles.dataValue}>45'</Text>
-          <Text style={styles.dataLabel}>EST.</Text>
+          <Pressable
+            style={({ pressed }) => [
+              styles.previewButton,
+              pressed && { backgroundColor: theme.colors.surfaceHighlight },
+            ]}
+          >
+            <MaterialIcons
+              name="insights"
+              size={24}
+              color={theme.colors.textSecondary}
+            />
+            <Text style={styles.previewButtonText}>Podgląd</Text>
+          </Pressable>
         </View>
-      </View>
-
-      {/* 4. ACTION ROW */}
-      <View style={styles.actionRow}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.startButton,
-            pressed && { opacity: 0.8 },
-          ]}
-        >
-          <Ionicons
-            name="play"
-            size={20}
-            color="#000000"
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.startButtonText}>Start</Text>
-        </Pressable>
-
-        <Pressable
-          style={({ pressed }) => [
-            styles.previewButton,
-            pressed && { backgroundColor: theme.colors.surfaceHighlight },
-          ]}
-        >
-          <Ionicons
-            name="time-outline"
-            size={20}
-            color="#999999"
-            style={{ marginRight: 6 }}
-          />
-          <Text style={styles.previewButtonText}>Preview</Text>
-        </Pressable>
-      </View>
-    </LinearGradient>
+      </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   cardContainer: {
     width: "100%",
-    borderRadius: theme.rounded.xl,
-    padding: 28,
+    borderRadius: theme.rounded.apple,
+    padding: spacing.lg,
     borderWidth: 1,
     borderColor: "rgba(237, 145, 53, 0.15)",
   },
@@ -95,13 +99,13 @@ const styles = StyleSheet.create({
   tagRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: spacing.sm,
     gap: 8,
   },
   dot: {
     width: 6,
     height: 6,
-    borderRadius: 3,
+    borderRadius: rounded.sm,
     backgroundColor: theme.colors.primary,
   },
   tagText: {
@@ -117,20 +121,20 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.size.giant,
     color: theme.colors.textPrimary,
     letterSpacing: -1,
-    marginBottom: 8,
+    marginBottom: spacing.xs,
   },
   subtitle: {
     fontFamily: theme.typography.family.ui,
     fontSize: theme.typography.size.md,
-    color: "rgba(255, 255, 255, 0.4)",
-    marginBottom: 32,
+    color: colors.textSecondary,
+    marginBottom: spacing.md,
   },
 
   // DATA ROW STYLES
   dataContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 40,
+    marginBottom: spacing.lg,
   },
   dataColumn: {
     flex: 1,
@@ -138,14 +142,14 @@ const styles = StyleSheet.create({
   },
   dataValue: {
     fontFamily: theme.typography.family.data, // Applies Inter ExtraBold
-    fontSize: 28,
+    fontSize: theme.typography.size.xl,
     color: theme.colors.textPrimary,
-    marginBottom: 4,
+    marginBottom: spacing.xs,
     fontVariant: ["tabular-nums"], // Crucial for non-jumping numbers
   },
   dataLabel: {
     fontFamily: theme.typography.family.ui,
-    fontSize: 11,
+    fontSize: theme.typography.size.xs,
     letterSpacing: 1.2,
     color: "rgba(255, 255, 255, 0.3)",
   },
@@ -153,13 +157,13 @@ const styles = StyleSheet.create({
     width: 1,
     height: 36,
     backgroundColor: "rgba(255, 255, 255, 0.1)",
-    marginHorizontal: 16,
+    marginHorizontal: spacing.md,
   },
 
   // ACTION ROW STYLES
   actionRow: {
     flexDirection: "row",
-    gap: 12,
+    gap: spacing.md,
   },
   startButton: {
     flex: 1.2,
@@ -168,17 +172,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: theme.colors.primary,
     borderRadius: theme.rounded.xl,
-    height: 60,
-    shadowColor: theme.colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 12,
-    elevation: 8,
+    height: 50,
   },
   startButtonText: {
     fontFamily: theme.typography.family.ui,
-    fontSize: 18,
-    color: "#000000",
+    fontSize: theme.typography.size.lg,
+    color: colors.textPrimary,
   },
   previewButton: {
     flex: 1,
@@ -189,11 +188,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(255, 255, 255, 0.1)",
     borderRadius: theme.rounded.xl,
-    height: 60,
+    height: 50,
   },
   previewButtonText: {
     fontFamily: theme.typography.family.ui,
-    fontSize: 16,
-    color: "#999999",
+    fontSize: theme.typography.size.lg,
+    color: theme.colors.textSecondary,
+    marginLeft: 6,
   },
 });
