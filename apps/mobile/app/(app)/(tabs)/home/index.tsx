@@ -21,7 +21,14 @@ export default function Index() {
 
       <Divider label="Trening" />
 
-      <WorkoutSummaryCard />
+      <WorkoutSummaryCard
+        day={3}
+        title="Legs"
+        description="Trening skupiający się na dolnych partiach ciała"
+        exercisesCount={8}
+        seriesCount={25}
+        estimatedTime={45}
+      />
 
       <Divider label="Twój plan" />
 

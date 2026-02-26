@@ -4,7 +4,23 @@ import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import theme, { colors, rounded, shadows, spacing } from "../theme";
 
-export default function WorkoutSummaryCard() {
+interface WorkoutSummaryCardProps {
+  day: number;
+  title: string;
+  description: string;
+  exercisesCount: number;
+  seriesCount: number;
+  estimatedTime: number;
+}
+
+export default function WorkoutSummaryCard({
+  day,
+  title,
+  description,
+  exercisesCount,
+  seriesCount,
+  estimatedTime,
+}: WorkoutSummaryCardProps) {
   return (
     <View style={{ ...shadows.accentGlow }}>
       <LinearGradient
@@ -15,34 +31,33 @@ export default function WorkoutSummaryCard() {
       >
         <View style={styles.tagRow}>
           <View style={styles.dot} />
-          <Text style={styles.tagText}>DZIEŃ 2 </Text>
+          <Text style={styles.tagText}>DZIEŃ {day}</Text>
         </View>
 
         {/*  HEADER   */}
-        <Text style={styles.title}>Legs</Text>
+        <Text style={styles.title}>{title}</Text>
         <Text style={styles.subtitle} numberOfLines={1}>
-          dzień poświęcony dolnym partiom ciała czworogłowym, dwugłowym,
-          pośladkom i łydkom.
+          {description}
         </Text>
 
         {/* DATA  */}
         <View style={styles.dataContainer}>
           <View style={styles.dataColumn}>
-            <Text style={styles.dataValue}>4</Text>
+            <Text style={styles.dataValue}>{exercisesCount}</Text>
             <Text style={styles.dataLabel}>ĆWICZENIA</Text>
           </View>
 
           <View style={styles.verticalDivider} />
 
           <View style={styles.dataColumn}>
-            <Text style={styles.dataValue}>9</Text>
+            <Text style={styles.dataValue}>{seriesCount}</Text>
             <Text style={styles.dataLabel}>SERII</Text>
           </View>
 
           <View style={styles.verticalDivider} />
 
           <View style={styles.dataColumn}>
-            <Text style={styles.dataValue}>45'</Text>
+            <Text style={styles.dataValue}>{estimatedTime}'</Text>
             <Text style={styles.dataLabel}>EST.</Text>
           </View>
         </View>

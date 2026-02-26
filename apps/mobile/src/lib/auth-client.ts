@@ -6,7 +6,7 @@ import * as SecureStore from "expo-secure-store";
 
 // Use your actual backend URL(with computer's ip adress) here if you want to test an app on a physical device
 // Example: "http://192.168.1.100:5000"
-const API_URL = "http://192.168.1.13:5000/";
+const API_URL = "http://192.168.100.7:5000/";
 
 export const authClient = createAuthClient({
   baseURL: API_URL,
