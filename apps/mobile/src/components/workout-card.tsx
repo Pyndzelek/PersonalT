@@ -6,29 +6,26 @@ import theme, { colors, rounded, shadows, spacing } from "../theme";
 
 export default function WorkoutSummaryCard() {
   return (
-    // Replaced standard View with LinearGradient for the premium background
     <View style={{ ...shadows.accentGlow }}>
       <LinearGradient
-        // A subtle fade from a dark, warm gold/brown into pure OLED black
         colors={["#2A1D0D", "#241708", "#170e03"]}
         start={{ x: 1, y: 0.2 }}
         end={{ x: 0.3, y: 0.7 }}
         style={styles.cardContainer}
       >
-        {/* 1. TAG ROW */}
         <View style={styles.tagRow}>
           <View style={styles.dot} />
           <Text style={styles.tagText}>DZIEŃ 2 </Text>
         </View>
 
-        {/* 2. HEADER SECTION (Using the new Display Serif Font) */}
+        {/*  HEADER   */}
         <Text style={styles.title}>Legs</Text>
         <Text style={styles.subtitle} numberOfLines={1}>
           dzień poświęcony dolnym partiom ciała czworogłowym, dwugłowym,
           pośladkom i łydkom.
         </Text>
 
-        {/* 3. DATA ROW */}
+        {/* DATA  */}
         <View style={styles.dataContainer}>
           <View style={styles.dataColumn}>
             <Text style={styles.dataValue}>4</Text>
@@ -50,7 +47,6 @@ export default function WorkoutSummaryCard() {
           </View>
         </View>
 
-        {/* 4. ACTION ROW */}
         <View style={styles.actionRow}>
           <Pressable
             style={({ pressed }) => [

@@ -1,7 +1,3 @@
-import { Dimensions } from "react-native";
-
-const { width, height } = Dimensions.get("window");
-
 export const colors = {
   // 1. BRAND & INTERACTIVE (The core identity)
   primary: "#ED9135", // Main CTA, high-energy actions, active states
@@ -10,8 +6,8 @@ export const colors = {
 
   // 2. BACKGROUNDS & SURFACES (Dark mode spatial hierarchy)
   background: "#000000", // Pure OLED black base (app root)
-  surface: "#121212", // Default card/container background (Level 1 elevation)
-  surfaceHighlight: "#1C1C1E", // Elevated cards, modals, or pressed list states (Level 2)
+  surface: "#1b1b1d", // Default card/container background (Level 1 elevation)
+  surfaceHighlight: "#232325", // Elevated cards, modals, or pressed list states (Level 2)
 
   // 3. TYPOGRAPHY (Reading hierarchy)
   textPrimary: "#FFFFFF", // Main headers, active data, primary labels
@@ -43,8 +39,8 @@ export const shadows = {
   },
   accentGlow: {
     shadowColor: colors.primary,
-    shadowOffset: { width: 2, height: 4 },
-    shadowOpacity: 0.25,
+    shadowOffset: { width: -2, height: 2 },
+    shadowOpacity: 0.6,
     shadowRadius: 10,
     elevation: 6,
   },
@@ -68,7 +64,7 @@ export const typography = {
     md: 16,
     lg: 18,
     xl: 24,
-    giant: 42, // For those massive editorial headers
+    giant: 46, // For those massive editorial headers
   },
 };
 
@@ -95,4 +91,5 @@ export default {
   typography,
   spacing,
   rounded,
+  shadows,
 };
