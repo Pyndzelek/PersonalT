@@ -25,6 +25,23 @@ export default function HomeLayout() {
           headerTintColor: theme.colors.textPrimary,
         }}
       />
+
+      <Stack.Screen
+        name="exercise-sheet"
+        options={{
+          presentation: "formSheet",
+          headerTitle: "Szczegóły ćwiczenia",
+          headerStyle: { backgroundColor: "transparent" },
+          headerTitleStyle: {
+            fontFamily: theme.typography.family.ui,
+            fontSize: theme.typography.size.lg,
+            color: theme.colors.textPrimary,
+          },
+          sheetGrabberVisible: true,
+          sheetAllowedDetents: [0.6, 1],
+          contentStyle: { backgroundColor: "transparent" },
+        }}
+      />
     </Stack>
   );
 }

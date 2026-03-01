@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import theme from "@/src/theme";
 import { Card } from "./card";
+import { Link } from "expo-router";
 
 export default function WorkoutExerciseList({
   exercises,
@@ -45,11 +46,13 @@ export function WorkoutExerciseCard({ exercise }: Props) {
         {/*  Title  */}
         <Text style={styles.exerciseTitle}>{exercise.title}</Text>
 
-        <Ionicons
-          name="information-circle-outline"
-          size={24}
-          color={theme.colors.textTertiary}
-        />
+        <Link href={"/home/exercise-sheet"}>
+          <Ionicons
+            name="information-circle-outline"
+            size={24}
+            color={theme.colors.textTertiary}
+          />
+        </Link>
       </View>
 
       <WorkoutParameters
