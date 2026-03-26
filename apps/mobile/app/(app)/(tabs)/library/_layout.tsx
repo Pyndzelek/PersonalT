@@ -6,7 +6,11 @@ export default function HomeLayout() {
     <Stack>
       <Stack.Screen
         name="index"
-        options={{ headerShown: false, headerLargeTitleEnabled: false }}
+        options={{
+          headerTitle: "Biblioteka ćwiczeń",
+          headerLargeTitle: true,
+          headerTintColor: theme.colors.textPrimary,
+        }}
       />
     </Stack>
   );
