@@ -43,7 +43,8 @@ const authOptions = {
   trustedOrigins: [
     process.env.FRONTEND_URL || "http://localhost:3000",
     "exp://192.168.1.13:8081",
-  ], //web app
+    "exp://192.168.100.7:8081",
+  ], //web and mobile
 };
 
 export const auth = (globalThis as any).auth || betterAuth(authOptions);

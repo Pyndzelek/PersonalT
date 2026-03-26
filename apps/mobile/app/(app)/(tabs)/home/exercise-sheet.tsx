@@ -1,9 +1,5 @@
-import { View, Text } from "react-native";
+import ExecrciseDetails from "@/src/components/exercise-details";
 
 export default function ExerciseSheet() {
-  return (
-    <View>
-      <Text>ExerciseSheet</Text>
-    </View>
-  );
+  return <ExecrciseDetails />;
 }

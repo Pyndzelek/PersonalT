@@ -38,7 +38,7 @@ export default function HomeLayout() {
             color: theme.colors.textPrimary,
           },
           sheetGrabberVisible: true,
-          sheetAllowedDetents: [0.6, 1],
+          sheetAllowedDetents: [0.7, 1],
           contentStyle: { backgroundColor: "transparent" },
         }}
       />
