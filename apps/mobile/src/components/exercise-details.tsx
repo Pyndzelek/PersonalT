@@ -15,7 +15,11 @@ const MOCK_EXERCISE = {
   videoUrl: "https://example.com/video.mp4",
 };
 
-export default function ExerciseDetails() {
+export default function ExerciseDetails({
+  isDisplayedinModal = false,
+}: {
+  isDisplayedinModal?: boolean;
+}) {
   const exercise = MOCK_EXERCISE;
 
   return (
@@ -23,6 +27,7 @@ export default function ExerciseDetails() {
       automaticallyAdjustContentInsets={true}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
+      style={!isDisplayedinModal && styles.containerStack}
     >
       <View style={styles.mediaContainer}>
         {exercise.videoUrl ? (
@@ -80,6 +85,10 @@ export default function ExerciseDetails() {
 }
 
 const styles = StyleSheet.create({
+  containerStack: {
+    flex: 1,
+    backgroundColor: theme.colors.background,
+  },
   container: {
     flex: 1,
   },

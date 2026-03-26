@@ -12,6 +12,23 @@ export default function HomeLayout() {
           headerTintColor: theme.colors.textPrimary,
         }}
       />
+
+      <Stack.Screen
+        name="exercise/[id]"
+        options={{
+          headerTitle: "Szczegóły ćwiczenia",
+          headerBackButtonDisplayMode: "minimal", // Only show the chevron, no text
+          headerLargeTitleEnabled: false,
+          headerTransparent: true,
+          headerShown: true,
+          headerLargeTitleStyle: {
+            fontFamily: theme.typography.family.display,
+            fontSize: theme.typography.size.giant,
+            color: theme.colors.textPrimary,
+          },
+          headerTintColor: theme.colors.textPrimary,
+        }}
+      />
     </Stack>
   );
 }

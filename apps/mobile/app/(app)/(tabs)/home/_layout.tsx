@@ -31,6 +31,7 @@ export default function HomeLayout() {
         options={{
           presentation: "formSheet",
           headerTitle: "Szczegóły ćwiczenia",
+          headerTransparent: true,
           headerStyle: { backgroundColor: "transparent" },
           headerTitleStyle: {
             fontFamily: theme.typography.family.ui,

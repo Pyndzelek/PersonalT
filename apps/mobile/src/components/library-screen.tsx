@@ -1,3 +1,4 @@
+import { Link } from "expo-router";
 import React, { useState } from "react";
 import {
   ScrollView,
@@ -7,6 +8,7 @@ import {
   TextInput,
   TouchableOpacity,
   Dimensions,
+  Pressable,
 } from "react-native";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import theme from "@/src/theme";
@@ -153,38 +155,44 @@ export default function LibraryScreen() {
               contentContainerStyle={styles.carouselContent}
             >
               {section.exercises.map((exercise) => (
-                <TouchableOpacity
+                <Link
                   key={exercise.id}
-                  activeOpacity={0.8}
-                  style={styles.exerciseCard}
+                  href={`/library/exercise/${exercise.id}`}
+                  asChild
                 >
-                  {/* Visual Media/Placeholder Header */}
-                  <View style={styles.cardMediaArea}>
-                    {!exercise.video_url && (
-                      <MaterialCommunityIcons
-                        name="dumbbell"
-                        size={32}
-                        color={theme.colors.cardBorder}
-                      />
-                    )}
-                  </View>
+                  <TouchableOpacity
+                    key={exercise.id}
+                    activeOpacity={0.8}
+                    style={styles.exerciseCard}
+                  >
+                    {/* Visual Media/Placeholder Header */}
+                    <View style={styles.cardMediaArea}>
+                      {!exercise.video_url && (
+                        <MaterialCommunityIcons
+                          name="dumbbell"
+                          size={32}
+                          color={theme.colors.cardBorder}
+                        />
+                      )}
+                    </View>
 
-                  {/* Card Content Body */}
-                  <View style={styles.cardBody}>
-                    <Text style={styles.exerciseTitle} numberOfLines={2}>
-                      {exercise.title}
-                    </Text>
-
-                    {exercise.description ? (
-                      <Text
-                        style={styles.exerciseDescription}
-                        numberOfLines={2}
-                      >
-                        {exercise.description}
+                    {/* Card Content Body */}
+                    <View style={styles.cardBody}>
+                      <Text style={styles.exerciseTitle} numberOfLines={2}>
+                        {exercise.title}
                       </Text>
-                    ) : null}
-                  </View>
-                </TouchableOpacity>
+
+                      {exercise.description ? (
+                        <Text
+                          style={styles.exerciseDescription}
+                          numberOfLines={2}
+                        >
+                          {exercise.description}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </TouchableOpacity>
+                </Link>
               ))}
             </ScrollView>
           </View>

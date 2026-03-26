@@ -1,5 +1,5 @@
 import ExecrciseDetails from "@/src/components/exercise-details";
 
 export default function ExerciseSheet() {
-  return <ExecrciseDetails />;
+  return <ExecrciseDetails isDisplayedinModal={true} />;
 }
