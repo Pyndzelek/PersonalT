@@ -9,22 +9,72 @@ import { Divider } from "@/src/components/divider";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { Entypo } from "@expo/vector-icons";
 import { Link } from "expo-router";
+import { useActiveWorkoutPlan } from "@/src/api/hooks/useWorkoutPlan";
+import { ActivityIndicator } from "react-native";
 
 export default function Index() {
+  const { data: workoutPlan, isLoading, error } = useActiveWorkoutPlan();
+
+  if (isLoading) {
+    return (
+      <View
+        style={{
+          alignContent: "center",
+          justifyContent: "center",
+          flex: 1,
+          alignItems: "center",
+        }}
+      >
+        <ActivityIndicator size="large" color="#3b82f6" />
+      </View>
+    );
+  }
+  if (error) {
+    return (
+      <View
+        style={{
+          alignContent: "center",
+          justifyContent: "center",
+          flex: 1,
+          alignItems: "center",
+        }}
+      >
+        <Text style={{ color: "red" }}>Error: {error.message}</Text>
+      </View>
+    );
+  }
+
+  if (!workoutPlan) {
+    return (
+      <View
+        style={{
+          alignContent: "center",
+          justifyContent: "center",
+          flex: 1,
+          alignItems: "center",
+        }}
+      >
+        <Text style={{ color: "red" }}>No data available</Text>
+      </View>
+    );
+  }
+
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       showsVerticalScrollIndicator={false}
       style={{ padding: spacing.md, backgroundColor: colors.background }}
     >
-      <HomeScreenNavigationBar workoutTitle="Push Pull Legs" />
+      <HomeScreenNavigationBar
+        workoutTitle={workoutPlan.title || "Twój plan"}
+      />
 
       <Divider label="Trening" />
 
       <WorkoutSummaryCard
         day={3}
-        title="Legs"
-        description="Trening skupiający się na dolnych partiach ciała"
+        title={workoutPlan.workouts[0].title}
+        description={workoutPlan.workouts[0].description || "Brak opisu"}
         exercisesCount={8}
         seriesCount={25}
         estimatedTime={45}
@@ -33,25 +83,15 @@ export default function Index() {
       <Divider label="Twój plan" />
 
       <View style={{ gap: spacing.md }}>
-        <WorkoutListCard
-          id="456"
-          title="Push"
-          exercisesCount="8 ćwiczeń"
-          setsCount="25 serii"
-        />
-
-        <WorkoutListCard
-          id="436"
-          title="Pull"
-          exercisesCount="3 ćwiczenia"
-          setsCount="17 serii"
-        />
-        <WorkoutListCard
-          id="456"
-          title="Legs"
-          exercisesCount="4 ćwiczenia"
-          setsCount="12 serii"
-        />
+        {workoutPlan.workouts.map((workout) => (
+          <WorkoutListCard
+            key={workout.id}
+            id={workout.id}
+            title={workout.title}
+            exercisesCount={`${workout.workoutExercises.length} ćwiczeń`}
+            setsCount={`${workout.workoutExercises[0]?.sets} serii`}
+          />
+        ))}
       </View>
     </ScrollView>
   );

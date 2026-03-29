@@ -63,7 +63,7 @@ export default function ExerciseDetail() {
         }}
       >
         <Text style={{ fontWeight: "bold", fontSize: 12 }}>
-          {workoutPlan.workouts[0].workoutExercises[0].exerciseDetails.title}
+          {JSON.stringify(workoutPlan, null, 2)}
         </Text>
       </View>
     </ScrollView>

@@ -63,6 +63,7 @@ export function useActiveWorkoutPlan() {
 
       if (res.status === 404) {
         // UI empty state: User simply has no active plan, so return null
+        console.warn("No active workout plan found for user.");
         return null;
       }
 
@@ -82,6 +83,8 @@ export function useActiveWorkoutPlan() {
       }
 
       const rawData = await res.json();
+
+      console.log(JSON.stringify(rawData, null, 2));
 
       const parsedData: ClientActiveWorkoutPlan = {
         ...(rawData as any),
