@@ -27,6 +27,13 @@ export default function TabsLayout() {
           sf={{ default: "person", selected: "person.fill" }}
         />
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="api">
+        <Label>Api</Label>
+        <Icon
+          selectedColor={colors.primary}
+          sf={{ default: "chandelier.fill", selected: "dumbbell.fill" }}
+        />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }

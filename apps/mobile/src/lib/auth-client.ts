@@ -18,6 +18,19 @@ export const authClient = createAuthClient({
       cookiePrefix: "better-auth",
     }),
   ],
+  fetchOptions: {
+    // Intercept successful auth requests to securely store the Bearer token
+    onSuccess: async (ctx) => {
+      const token = ctx.response.headers.get("set-auth-token");
+      console.log("Auth, Token:", token);
+      if (token) {
+        await SecureStore.setItemAsync("app_bearer_token", token);
+      }
+      if (ctx.request.url.toString().includes("/sign-out")) {
+        await SecureStore.deleteItemAsync("app_bearer_token");
+      }
+    },
+  },
 });
 
 export const { useSession } = authClient;

@@ -5,8 +5,12 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { colors } from "@/src/theme";
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { queryClient, queryPersister } from "@/src/api/query-client";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "@/src/api/query-client";
+
+// COMENTED OUT FOR NOW, EXPO GO DOES NOT SUPPORT REACT QUERY PERSISTENCE, BUT THIS IS HOW IT WOULD LOOK LIKE
+// import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+// import { queryClient, queryPersister } from "@/src/api/query-client";
 
 function RootLayoutNav() {
   const { isAuthenticated, isSessionLoading } = useAuth();
@@ -60,12 +64,9 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <PersistQueryClientProvider
-      client={queryClient}
-      persistOptions={{ persister: queryPersister }}
-    >
+    <QueryClientProvider client={queryClient}>
       <RootLayoutNav />
-    </PersistQueryClientProvider>
+    </QueryClientProvider>
   );
 }
 

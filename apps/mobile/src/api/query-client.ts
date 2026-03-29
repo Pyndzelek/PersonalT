@@ -1,25 +1,28 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
-import { removeOldestQuery } from "@tanstack/react-query-persist-client";
-import { queryCacheStorage } from "./query-storage";
 
-const clientStorage = {
-  setItem: (key: string, value: string) => {
-    queryCacheStorage.set(key, value);
-  },
-  getItem: (key: string) => {
-    const value = queryCacheStorage.getString(key);
-    return value === undefined ? null : value;
-  },
-  removeItem: (key: string) => {
-    queryCacheStorage.remove(key);
-  },
-};
+//THIS IS ALL COMENTED FOR THE  FUTURE AS EXXPO GO DOES NOT SUPPORT REACT QUERY PERSISTENCE
 
-export const queryPersister = createSyncStoragePersister({
-  storage: clientStorage,
-  retry: removeOldestQuery,
-});
+// import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+// import { removeOldestQuery } from "@tanstack/react-query-persist-client";
+// import { queryCacheStorage } from "./query-storage";
+
+// const clientStorage = {
+//   setItem: (key: string, value: string) => {
+//     queryCacheStorage.set(key, value);
+//   },
+//   getItem: (key: string) => {
+//     const value = queryCacheStorage.getString(key);
+//     return value === undefined ? null : value;
+//   },
+//   removeItem: (key: string) => {
+//     queryCacheStorage.remove(key);
+//   },
+// };
+
+// export const queryPersister = createSyncStoragePersister({
+//   storage: clientStorage,
+//   retry: removeOldestQuery,
+// });
 
 export const queryClient = new QueryClient({
   defaultOptions: {
