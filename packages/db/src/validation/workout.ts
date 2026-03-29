@@ -204,7 +204,7 @@ export type WorkoutPlanDetail = WorkoutPlan & {
 
 // --- DEDICATED TYPES FOR ACTIVE WORKOUT PLAN ON MOBILE ---
 
-export type ClientNestedExercise = Pick<
+export type ClientExerciseDetails = Pick<
   Exercise,
   | "id"
   | "title"
@@ -216,7 +216,7 @@ export type ClientNestedExercise = Pick<
 >;
 
 export type ClientWorkoutExercise = WorkoutExercise & {
-  exerciseDetails: ClientNestedExercise;
+  exerciseDetails: ClientExerciseDetails;
 };
 
 export type ClientWorkout = Workout & {

@@ -2,41 +2,13 @@ import { ScrollView, Text, View, StyleSheet } from "react-native";
 import { Ionicons, FontAwesome5 } from "@expo/vector-icons";
 
 import theme from "@/src/theme";
-import WorkoutExerciseList, {
-  type WorkoutExercise,
-} from "@/src/components/workout-exercise-card";
+import WorkoutExerciseList from "@/src/components/workout-exercise-card";
 import { Divider } from "@/src/components/divider";
-
-// MOCK DATA
-const mockExercises: WorkoutExercise[] = [
-  {
-    title: "Podciąganie (Pull-ups)",
-    exerciseId: "ex-1",
-    orderIndex: 1,
-    sets: 3,
-    reps: "Do upadku",
-    weight: "100",
-    tempo: "3-1-3-1",
-    restSeconds: 90,
-    rir: 2,
-    notes:
-      "Skup się na wolnym opuszczaniu i pełnym rozciągnięciu pleców na dole. Nie bujaj.",
-  },
-  {
-    title: "Wiosłowanie sztangą",
-    exerciseId: "ex-2",
-    orderIndex: 2,
-    sets: 4,
-    reps: "8-10",
-    weight: "60",
-    tempo: null,
-    restSeconds: null,
-    rir: null,
-    notes: null,
-  },
-];
+import { useActiveWorkoutPlan } from "@/src/api/hooks/useWorkoutPlan";
 
 export default function WorkoutDetailScreen() {
+  const { data: workoutPlan, isLoading, error } = useActiveWorkoutPlan();
+
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
@@ -52,7 +24,9 @@ export default function WorkoutDetailScreen() {
 
       <Divider label="Trening" />
 
-      <WorkoutExerciseList exercises={mockExercises} />
+      <WorkoutExerciseList
+        exercises={workoutPlan?.workouts[2]?.workoutExercises || []}
+      />
     </ScrollView>
   );
 }

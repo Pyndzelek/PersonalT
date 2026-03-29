@@ -4,11 +4,12 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import theme from "@/src/theme";
 import { Card } from "./card";
 import { Link } from "expo-router";
+import type { ClientWorkoutExercise } from "@repo/db/validation";
 
 export default function WorkoutExerciseList({
   exercises,
 }: {
-  exercises: WorkoutExercise[];
+  exercises: ClientWorkoutExercise[];
 }) {
   return (
     <View style={{ gap: theme.spacing.md }}>
@@ -19,21 +20,8 @@ export default function WorkoutExerciseList({
   );
 }
 
-export type WorkoutExercise = {
-  title: string;
-  exerciseId: string;
-  orderIndex: number;
-  sets: number;
-  reps: string;
-  weight: string | null;
-  tempo: string | null;
-  restSeconds: number | null;
-  rir: number | null;
-  notes: string | null;
-};
-
 interface Props {
-  exercise: WorkoutExercise;
+  exercise: ClientWorkoutExercise;
 }
 
 export function WorkoutExerciseCard({ exercise }: Props) {
@@ -44,7 +32,9 @@ export function WorkoutExerciseCard({ exercise }: Props) {
           <Text style={styles.orderText}>{exercise.orderIndex}</Text>
         </View>
         {/*  Title  */}
-        <Text style={styles.exerciseTitle}>{exercise.title}</Text>
+        <Text style={styles.exerciseTitle}>
+          {exercise.exerciseDetails.title}
+        </Text>
 
         <Link href={"/home/exercise-sheet"}>
           <Ionicons
