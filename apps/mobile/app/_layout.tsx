@@ -5,6 +5,8 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { colors } from "@/src/theme";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { queryClient, queryPersister } from "@/src/api/query-client";
 
 function RootLayoutNav() {
   const { isAuthenticated, isSessionLoading } = useAuth();
@@ -57,7 +59,14 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  return <RootLayoutNav />;
+  return (
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{ persister: queryPersister }}
+    >
+      <RootLayoutNav />
+    </PersistQueryClientProvider>
+  );
 }
 
 const styles = StyleSheet.create({
