@@ -1,12 +1,12 @@
 import { useExercise } from "@/src/api/hooks/useExercise";
-import { Text, ActivityIndicator, View } from "react-native";
+import {
+  useActiveWorkoutPlan,
+  useWorkoutPlanById,
+} from "@/src/api/hooks/useWorkoutPlan";
+import { Text, ActivityIndicator, View, ScrollView } from "react-native";
 
 export default function ExerciseDetail() {
-  const {
-    data: exercise,
-    isLoading,
-    error,
-  } = useExercise("48695c60-3648-4730-986e-85516f4c1bde");
+  const { data: workoutPlan, isLoading, error } = useActiveWorkoutPlan();
 
   if (isLoading) {
     return (
@@ -37,7 +37,7 @@ export default function ExerciseDetail() {
     );
   }
 
-  if (!exercise) {
+  if (!workoutPlan) {
     return (
       <View
         style={{
@@ -53,18 +53,19 @@ export default function ExerciseDetail() {
   }
 
   return (
-    <View
-      style={{
-        alignContent: "center",
-        justifyContent: "center",
-        flex: 1,
-        alignItems: "center",
-      }}
-    >
-      {/* TS knows exercise has .title and .instructions */}
-      <Text style={{ fontWeight: "bold" }}>
-        {JSON.stringify(exercise, null, 2)}
-      </Text>
-    </View>
+    <ScrollView style={{ flex: 1, padding: 16, marginVertical: 50 }}>
+      <View
+        style={{
+          alignContent: "center",
+          justifyContent: "center",
+          flex: 1,
+          alignItems: "center",
+        }}
+      >
+        <Text style={{ fontWeight: "bold", fontSize: 12 }}>
+          {workoutPlan.workouts[0].workoutExercises[0].exerciseDetails.title}
+        </Text>
+      </View>
+    </ScrollView>
   );
 }
