@@ -8,7 +8,6 @@ export const apiClient = hc<AppType>(API_URL, {
   fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
     // 1. Retrieve the token managed by our authClient interceptor
     const token = await SecureStore.getItemAsync("app_bearer_token");
-    console.log("Injecting token into API request:", token);
 
     // 2. Clone headers to avoid mutating the original object
     const headers = new Headers(init?.headers);

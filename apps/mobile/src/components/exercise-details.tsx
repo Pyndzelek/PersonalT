@@ -3,24 +3,34 @@ import { Ionicons } from "@expo/vector-icons";
 import theme from "@/src/theme";
 import { getMuscleLabel } from "../lib/polish-language";
 import { Card } from "./card";
-
-const MOCK_EXERCISE = {
-  id: "1",
-  title: "Incline Dumbbell Press",
-  description:
-    "A foundational upper-body compound movement that primarily targets the upper pectoral muscles, while also heavily engaging the front deltoids and triceps.",
-  instructions:
-    "1. Sit on a bench set to a 30-45 degree incline.\n2. Hold a dumbbell in each hand resting on your thighs.\n3. Kick the weights up to shoulder height.\n4. Press the dumbbells straight up until your arms are fully extended.\n5. Slowly lower them under control to the starting position.",
-  primaryMuscleGroup: "chest",
-  videoUrl: "https://example.com/video.mp4",
-};
+import { useLocalSearchParams } from "expo-router";
+import { useExerciseFromPlan } from "../api/hooks/useWorkoutPlan";
 
 export default function ExerciseDetails({
   isDisplayedinModal = false,
 }: {
   isDisplayedinModal?: boolean;
 }) {
-  const exercise = MOCK_EXERCISE;
+  const { id } = useLocalSearchParams<{ id: string }>();
+
+  const { data: exerciseDetails } = useExerciseFromPlan(id);
+
+  if (!exerciseDetails) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          alignItems: "center",
+          padding: theme.spacing.md,
+        }}
+      >
+        <Text style={{ color: "red", textAlign: "center" }}>
+          Nie można znaleźć szczegółów tego ćwiczenia.
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -30,7 +40,7 @@ export default function ExerciseDetails({
       style={!isDisplayedinModal && styles.containerStack}
     >
       <View style={styles.mediaContainer}>
-        {exercise.videoUrl ? (
+        {exerciseDetails.videoUrl ? (
           <View style={styles.videoPlaceholder}>
             <View style={[styles.playButton, theme.shadows.accentGlow]}>
               <Ionicons
@@ -54,26 +64,28 @@ export default function ExerciseDetails({
       </View>
 
       <View style={styles.header}>
-        <Text style={styles.title}>{exercise.title}</Text>
+        <Text style={styles.title}>{exerciseDetails.title}</Text>
         <View style={styles.tag}>
           <Text style={styles.tagText}>
-            {getMuscleLabel(exercise.primaryMuscleGroup)}
+            {getMuscleLabel(exerciseDetails.primaryMuscleGroup)}
           </Text>
         </View>
       </View>
 
-      {exercise.description && (
+      {exerciseDetails.description && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Opis</Text>
-          <Text style={styles.bodyText}>{exercise.description}</Text>
+          <Text style={styles.bodyText}>{exerciseDetails.description}</Text>
         </View>
       )}
 
-      {exercise.instructions && (
+      {exerciseDetails.instructions && (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Instrukcja</Text>
           <Card style={styles.instructionCard}>
-            <Text style={styles.instructionText}>{exercise.instructions}</Text>
+            <Text style={styles.instructionText}>
+              {exerciseDetails.instructions}
+            </Text>
           </Card>
         </View>
       )}

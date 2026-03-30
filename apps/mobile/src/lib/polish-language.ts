@@ -32,6 +32,12 @@ export function getExercisesLabel(count: number) {
   return count + " ćwiczeń";
 }
 
+export function getSetsLabel(count: number) {
+  if (count === 1) return "1 seria";
+  if (count >= 2 && count <= 4) return count + " serie";
+  return count + " serii";
+}
+
 export function getWorkoutsLabel(count: number) {
   if (count === 1) return "1 trening";
   if (count >= 2 && count <= 4) return count + " treningi";

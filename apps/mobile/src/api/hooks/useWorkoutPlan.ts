@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../client";
 import type {
   ClientActiveWorkoutPlan,
+  ClientExerciseDetails,
   WorkoutPlanDetail,
 } from "@repo/db/validation";
 
@@ -54,7 +55,9 @@ export function useWorkoutPlanById(planId: string) {
   });
 }
 
-export function useActiveWorkoutPlan() {
+export function useActiveWorkoutPlan<TData = ClientActiveWorkoutPlan | null>(
+  select?: (data: ClientActiveWorkoutPlan | null) => TData,
+) {
   return useQuery({
     queryKey: ["workout-plan", "active"],
 
@@ -84,8 +87,6 @@ export function useActiveWorkoutPlan() {
 
       const rawData = await res.json();
 
-      console.log(JSON.stringify(rawData, null, 2));
-
       const parsedData: ClientActiveWorkoutPlan = {
         ...(rawData as any),
         createdAt: new Date(rawData.createdAt),
@@ -113,6 +114,7 @@ export function useActiveWorkoutPlan() {
 
       return parsedData;
     },
+    select,
 
     // Consider the data "fresh" for 15 minutes.
     // If the user switches tabs and comes back within 15 mins, don't ping the server.
@@ -131,5 +133,18 @@ export function useActiveWorkoutPlan() {
 
     // Exponential backoff for retries (1s, 2s, 4s)
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
+  });
+}
+//  Helper hook to find a specific exercise from the active plan, used on the Exercise Detail screen
+export function useExerciseFromPlan(exerciseId: string | undefined) {
+  return useActiveWorkoutPlan((plan): ClientExerciseDetails | null => {
+    if (!exerciseId) return null;
+    if (!plan) return null;
+
+    const match = plan.workouts
+      .flatMap((workout) => workout.workoutExercises)
+      .find((we) => we.exerciseId === exerciseId);
+
+    return (match?.exerciseDetails as ClientExerciseDetails) || null;
   });
 }

@@ -13,8 +13,8 @@ export default function WorkoutExerciseList({
 }) {
   return (
     <View style={{ gap: theme.spacing.md }}>
-      {exercises.map((exercise) => (
-        <WorkoutExerciseCard key={exercise.exerciseId} exercise={exercise} />
+      {exercises.map((exercise, index) => (
+        <WorkoutExerciseCard key={index} exercise={exercise} />
       ))}
     </View>
   );
@@ -36,7 +36,12 @@ export function WorkoutExerciseCard({ exercise }: Props) {
           {exercise.exerciseDetails.title}
         </Text>
 
-        <Link href={"/home/exercise-sheet"}>
+        <Link
+          href={{
+            pathname: "/home/exercise-sheet",
+            params: { id: exercise.exerciseDetails.id },
+          }}
+        >
           <Ionicons
             name="information-circle-outline"
             size={24}
@@ -54,7 +59,6 @@ export function WorkoutExerciseCard({ exercise }: Props) {
         rir={exercise.rir}
       />
 
-      {/* note */}
       <ExerciseNotes notes={exercise.notes} />
     </Card>
   );
