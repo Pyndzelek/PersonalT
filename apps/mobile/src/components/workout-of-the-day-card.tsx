@@ -3,24 +3,24 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import theme, { colors, rounded, shadows, spacing } from "../theme";
+import type { ClientWorkout } from "@repo/db/validation";
 
 interface WorkoutSummaryCardProps {
   day: number;
-  title: string;
-  description: string;
-  exercisesCount: number;
-  seriesCount: number;
-  estimatedTime: number;
+  workout: ClientWorkout;
 }
 
-export default function WorkoutSummaryCard({
+export default function WorkoutOfTheDayCard({
   day,
-  title,
-  description,
-  exercisesCount,
-  seriesCount,
-  estimatedTime,
+  workout: { title, description, workoutExercises },
 }: WorkoutSummaryCardProps) {
+  const seriesCount = workoutExercises.reduce(
+    (sum, exercise) => sum + exercise.sets,
+    0,
+  );
+
+  const estimatedTime = Math.ceil(seriesCount * 1.5);
+
   return (
     <View style={{ ...shadows.accentGlow }}>
       <LinearGradient
@@ -43,7 +43,7 @@ export default function WorkoutSummaryCard({
         {/* DATA  */}
         <View style={styles.dataContainer}>
           <View style={styles.dataColumn}>
-            <Text style={styles.dataValue}>{exercisesCount}</Text>
+            <Text style={styles.dataValue}>{workoutExercises.length}</Text>
             <Text style={styles.dataLabel}>ĆWICZENIA</Text>
           </View>
 
