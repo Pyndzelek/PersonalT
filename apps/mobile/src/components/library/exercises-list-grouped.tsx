@@ -5,19 +5,26 @@ import {
   TouchableOpacity,
   ScrollView,
   Dimensions,
+  ActivityIndicator,
 } from "react-native";
 import theme from "@/src/theme";
 import LibraryExerciseCard from "./library-exercise-card";
+import { useGroupedExercises } from "@/src/api/hooks/useExercise";
 
 const { width } = Dimensions.get("window");
 const CARD_WIDTH = width * 0.65;
 
 export default function ExercisesListGrouppedByMuscules() {
+  const { data: groupedLibrary, isLoading, error } = useGroupedExercises();
+
+  if (isLoading) return <ActivityIndicator size="large" />;
+  if (error) return <Text>Error loading library</Text>;
+  if (!groupedLibrary) return null;
   return (
     <View style={styles.libraryFeed}>
-      {mockLibrary.map((section, index) => (
+      {groupedLibrary.map((group, index) => (
         <View key={index} style={styles.sectionContainer}>
-          <RowHeader title={section.muscleGroup} />
+          <RowHeader title={group.muscleGroup} />
 
           {/* Horizontal Carousel */}
           <ScrollView
@@ -27,8 +34,12 @@ export default function ExercisesListGrouppedByMuscules() {
             decelerationRate="fast"
             contentContainerStyle={styles.carouselContent}
           >
-            {section.exercises.map((exercise) => (
-              <LibraryExerciseCard exercise={exercise} cardWidth={CARD_WIDTH} />
+            {group.exercises.map((exercise) => (
+              <LibraryExerciseCard
+                exercise={exercise}
+                cardWidth={CARD_WIDTH}
+                key={exercise.id}
+              />
             ))}
           </ScrollView>
         </View>
@@ -68,43 +79,6 @@ const styles = StyleSheet.create({
   carouselContent: {
     paddingHorizontal: theme.spacing.md,
     gap: theme.spacing.md,
-  },
-  exerciseCard: {
-    width: CARD_WIDTH,
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.rounded.apple,
-    borderWidth: 1,
-    borderColor: theme.colors.cardBorder,
-    overflow: "hidden",
-    ...theme.shadows.card,
-  },
-
-  /* --- CARD MEDIA HEADER --- */
-  cardMediaArea: {
-    height: 90,
-    backgroundColor: theme.colors.surfaceHighlight,
-    justifyContent: "center",
-    alignItems: "center",
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.cardBorder,
-  },
-
-  /* --- CARD BODY --- */
-  cardBody: {
-    padding: theme.spacing.md,
-    height: 100,
-  },
-  exerciseTitle: {
-    fontFamily: theme.typography.family.ui,
-    fontSize: theme.typography.size.md,
-    color: theme.colors.textPrimary,
-    marginBottom: theme.spacing.xs,
-  },
-  exerciseDescription: {
-    fontFamily: theme.typography.family.ui,
-    fontSize: theme.typography.size.sm,
-    color: theme.colors.textSecondary,
-    lineHeight: 18,
   },
 });
 

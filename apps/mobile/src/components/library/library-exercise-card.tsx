@@ -1,15 +1,9 @@
 import theme from "@/src/theme";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import type { ClientExerciseDetails } from "@repo/db/validation";
-import { Link } from "expo-router";
-import React from "react";
-import {
-  Dimensions,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { useRouter } from "expo-router";
+
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function LibraryExerciseCard({
   exercise: { id, title, description, videoUrl },
@@ -18,47 +12,48 @@ export default function LibraryExerciseCard({
   exercise: ClientExerciseDetails;
   cardWidth: number;
 }) {
+  const router = useRouter();
+  console.log("Rendering card for exercise:", { title, cardWidth });
+
+  const handlePress = () => {
+    router.push(`/library/exercise/${id}`);
+  };
+
   return (
-    <Link key={id} href={`/library/exercise/${id}`} asChild>
-      <TouchableOpacity
-        key={id}
-        activeOpacity={0.8}
-        style={[styles.exerciseCard, { width: cardWidth }]}
-      >
-        {/* Visual Media/Placeholder Header */}
-        <View style={styles.cardMediaArea}>
-          {!videoUrl && (
-            <MaterialCommunityIcons
-              name="dumbbell"
-              size={32}
-              color={theme.colors.cardBorder}
-            />
-          )}
-        </View>
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={handlePress}
+      style={[styles.exerciseCard, { width: cardWidth }]}
+    >
+      {/* Visual Media/Placeholder Header */}
+      <View style={styles.cardMediaArea}>
+        {!videoUrl && (
+          <MaterialCommunityIcons
+            name="dumbbell"
+            size={32}
+            color={theme.colors.cardBorder}
+          />
+        )}
+      </View>
 
-        {/* Card Content Body */}
-        <View style={styles.cardBody}>
-          <Text style={styles.exerciseTitle} numberOfLines={2}>
-            {title}
+      {/* Card Content Body */}
+      <View style={styles.cardBody}>
+        <Text style={styles.exerciseTitle} numberOfLines={2}>
+          {title}
+        </Text>
+
+        {description ? (
+          <Text style={styles.exerciseDescription} numberOfLines={2}>
+            {description}
           </Text>
-
-          {description ? (
-            <Text style={styles.exerciseDescription} numberOfLines={2}>
-              {description}
-            </Text>
-          ) : null}
-        </View>
-      </TouchableOpacity>
-    </Link>
+        ) : null}
+      </View>
+    </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   /* --- HORIZONTAL CAROUSEL --- */
-  carouselContent: {
-    paddingHorizontal: theme.spacing.md,
-    gap: theme.spacing.md,
-  },
   exerciseCard: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.rounded.apple,

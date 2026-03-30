@@ -21,6 +21,18 @@ const authOptions = {
     provider: "pg",
     schema: { ...schema },
   }),
+  user: {
+    additionalFields: {
+      role: {
+        type: "string" as const,
+        defaultValue: "client",
+      },
+      trainerId: {
+        type: "string" as const,
+        required: false, // It's nullable in your DB, so it's not required here
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
   },

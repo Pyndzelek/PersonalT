@@ -1,12 +1,21 @@
-import { useExercise } from "@/src/api/hooks/useExercise";
+import {
+  useExerciseLibrary,
+  useGroupedExercises,
+} from "@/src/api/hooks/useExercise";
 import {
   useActiveWorkoutPlan,
   useWorkoutPlanById,
 } from "@/src/api/hooks/useWorkoutPlan";
+import { Button } from "@/src/components/button";
 import { Text, ActivityIndicator, View, ScrollView } from "react-native";
 
 export default function ExerciseDetail() {
-  const { data: workoutPlan, isLoading, error } = useActiveWorkoutPlan();
+  const {
+    data: workoutPlan,
+    isLoading,
+    error,
+    refetch,
+  } = useGroupedExercises();
 
   if (isLoading) {
     return (
@@ -65,6 +74,7 @@ export default function ExerciseDetail() {
         <Text style={{ fontWeight: "bold", fontSize: 12 }}>
           {JSON.stringify(workoutPlan, null, 2)}
         </Text>
+        <Button label="Retry" onPress={() => refetch()} />
       </View>
     </ScrollView>
   );

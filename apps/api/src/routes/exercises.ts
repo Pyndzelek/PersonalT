@@ -24,10 +24,22 @@ export const exercisesRoute = new Hono<AuthEnv>()
   .get("/", async (c) => {
     const user = c.get("user");
 
+    let targetTrainerId: string | null = null;
+
+    if (user.role === "trainer") {
+      targetTrainerId = user.id;
+    } else if (user.role === "client") {
+      targetTrainerId = user.trainerId;
+    }
+    //  clients who haven't been assigned a trainer yet
+    if (!targetTrainerId) {
+      return c.json({ error: "No trainer associated with this account." }, 400);
+    }
+
     const data = await db.query.exercise.findMany({
       where: (ex, { eq, and }) =>
-        and(eq(ex.trainerId, user.id), eq(ex.isArchived, false)),
-      orderBy: [asc(exercise.createdAt)],
+        and(eq(ex.trainerId, targetTrainerId), eq(ex.isArchived, false)),
+      orderBy: (ex, { asc }) => [asc(ex.createdAt)],
     });
 
     return c.json(data);

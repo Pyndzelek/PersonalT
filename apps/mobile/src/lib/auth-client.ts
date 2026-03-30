@@ -8,6 +8,8 @@ import * as SecureStore from "expo-secure-store";
 // Example: "http://192.168.1.100:5000"
 const API_URL = "http://192.168.100.7:5000/";
 
+//Jak kiedyś bede sprawdzac  trener/klient to trzeba bedzie  <typeof auth> zaimportowac z api
+
 export const authClient = createAuthClient({
   baseURL: API_URL,
   plugins: [
