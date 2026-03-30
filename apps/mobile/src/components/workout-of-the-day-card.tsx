@@ -4,6 +4,7 @@ import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import theme, { colors, rounded, shadows, spacing } from "../theme";
 import type { ClientWorkout } from "@repo/db/validation";
+import { useRouter } from "expo-router";
 
 interface WorkoutSummaryCardProps {
   day: number;
@@ -12,14 +13,22 @@ interface WorkoutSummaryCardProps {
 
 export default function WorkoutOfTheDayCard({
   day,
-  workout: { title, description, workoutExercises },
+  workout: { id, title, description, workoutExercises },
 }: WorkoutSummaryCardProps) {
   const seriesCount = workoutExercises.reduce(
     (sum, exercise) => sum + exercise.sets,
     0,
   );
+  const router = useRouter();
 
   const estimatedTime = Math.ceil(seriesCount * 1.5);
+
+  const handlePress = () => {
+    router.push({
+      pathname: `/home/workout-preview`,
+      params: { id: id },
+    });
+  };
 
   return (
     <View style={{ ...shadows.accentGlow }}>
@@ -83,6 +92,7 @@ export default function WorkoutOfTheDayCard({
               styles.previewButton,
               pressed && { backgroundColor: theme.colors.surfaceHighlight },
             ]}
+            onPress={handlePress}
           >
             <MaterialIcons
               name="insights"
