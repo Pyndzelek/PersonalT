@@ -39,56 +39,16 @@ export default function ExerciseDetails({
       showsVerticalScrollIndicator={false}
       style={!isDisplayedinModal && styles.containerStack}
     >
-      <View style={styles.mediaContainer}>
-        {exerciseDetails.videoUrl ? (
-          <View style={styles.videoPlaceholder}>
-            <View style={[styles.playButton, theme.shadows.accentGlow]}>
-              <Ionicons
-                name="play"
-                size={28}
-                color={theme.colors.background}
-                style={{ marginLeft: 4 }}
-              />
-            </View>
-            <Text style={styles.videoText}>Watch Tutorial</Text>
-          </View>
-        ) : (
-          <View style={styles.videoPlaceholder}>
-            <Ionicons
-              name="barbell-outline"
-              size={48}
-              color={theme.colors.textTertiary}
-            />
-          </View>
-        )}
-      </View>
+      <VideoPlayer videoUrl={exerciseDetails.videoUrl} />
 
-      <View style={styles.header}>
-        <Text style={styles.title}>{exerciseDetails.title}</Text>
-        <View style={styles.tag}>
-          <Text style={styles.tagText}>
-            {getMuscleLabel(exerciseDetails.primaryMuscleGroup)}
-          </Text>
-        </View>
-      </View>
+      <ExerciseHeader
+        title={exerciseDetails.title}
+        primaryMuscleGroup={exerciseDetails.primaryMuscleGroup as string}
+      />
 
-      {exerciseDetails.description && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Opis</Text>
-          <Text style={styles.bodyText}>{exerciseDetails.description}</Text>
-        </View>
-      )}
+      <ExerciseDescription description={exerciseDetails.description} />
 
-      {exerciseDetails.instructions && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Instrukcja</Text>
-          <Card style={styles.instructionCard}>
-            <Text style={styles.instructionText}>
-              {exerciseDetails.instructions}
-            </Text>
-          </Card>
-        </View>
-      )}
+      <ExerciseInstructions instructions={exerciseDetails.instructions} />
 
       {/* Spacer */}
       <View style={{ height: theme.spacing.xxl }} />
@@ -185,3 +145,76 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
 });
+
+function VideoPlayer({ videoUrl }: { videoUrl: string | null }) {
+  return (
+    <View style={styles.mediaContainer}>
+      {videoUrl ? (
+        <View style={styles.videoPlaceholder}>
+          <View style={[styles.playButton, theme.shadows.accentGlow]}>
+            <Ionicons
+              name="play"
+              size={28}
+              color={theme.colors.background}
+              style={{ marginLeft: 4 }}
+            />
+          </View>
+          <Text style={styles.videoText}>Watch Tutorial</Text>
+        </View>
+      ) : (
+        <View style={styles.videoPlaceholder}>
+          <Ionicons
+            name="barbell-outline"
+            size={48}
+            color={theme.colors.textTertiary}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function ExerciseHeader({
+  title,
+  primaryMuscleGroup,
+}: {
+  title: string;
+  primaryMuscleGroup: string;
+}) {
+  return (
+    <View style={styles.header}>
+      <Text style={styles.title}>{title}</Text>
+      <View style={styles.tag}>
+        <Text style={styles.tagText}>{getMuscleLabel(primaryMuscleGroup)}</Text>
+      </View>
+    </View>
+  );
+}
+
+function ExerciseDescription({ description }: { description: string | null }) {
+  if (!description) return null;
+
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>Opis</Text>
+      <Text style={styles.bodyText}>{description}</Text>
+    </View>
+  );
+}
+
+function ExerciseInstructions({
+  instructions,
+}: {
+  instructions: string | null;
+}) {
+  if (!instructions) return null;
+
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>Instrukcja</Text>
+      <Card style={styles.instructionCard}>
+        <Text style={styles.instructionText}>{instructions}</Text>
+      </Card>
+    </View>
+  );
+}
