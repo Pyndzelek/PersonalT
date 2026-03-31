@@ -6,9 +6,11 @@ import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function LibraryExerciseCard({
+  variant = "carousel",
   exercise: { id, title, description, videoUrl },
   cardWidth,
 }: {
+  variant?: "searchResults" | "carousel";
   exercise: ClientExerciseDetails;
   cardWidth: number;
 }) {
@@ -23,21 +25,30 @@ export default function LibraryExerciseCard({
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={handlePress}
-      style={[styles.exerciseCard, { width: cardWidth }]}
+      style={[
+        variant === "searchResults"
+          ? styles.exerciseCardSearchResults
+          : styles.exerciseCardCarousel,
+        { width: cardWidth },
+      ]}
     >
       {/* Visual Media/Placeholder Header */}
-      <View style={styles.cardMediaArea}>
-        {!videoUrl && (
-          <MaterialCommunityIcons
-            name="dumbbell"
-            size={32}
-            color={theme.colors.cardBorder}
-          />
-        )}
-      </View>
+      {variant === "carousel" && (
+        <View style={styles.cardMediaArea}>
+          {!videoUrl && (
+            <MaterialCommunityIcons
+              name="dumbbell"
+              size={32}
+              color={theme.colors.cardBorder}
+            />
+          )}
+        </View>
+      )}
 
       {/* Card Content Body */}
-      <View style={styles.cardBody}>
+      <View
+        style={[styles.cardBody, variant === "carousel" && { height: 100 }]}
+      >
         <Text style={styles.exerciseTitle} numberOfLines={2}>
           {title}
         </Text>
@@ -54,7 +65,15 @@ export default function LibraryExerciseCard({
 
 const styles = StyleSheet.create({
   /* --- HORIZONTAL CAROUSEL --- */
-  exerciseCard: {
+  exerciseCardCarousel: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.rounded.apple,
+    borderWidth: 1,
+    borderColor: theme.colors.cardBorder,
+    overflow: "hidden",
+    ...theme.shadows.card,
+  },
+  exerciseCardSearchResults: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.rounded.apple,
     borderWidth: 1,
@@ -76,7 +95,6 @@ const styles = StyleSheet.create({
   /* --- CARD BODY --- */
   cardBody: {
     padding: theme.spacing.md,
-    height: 100,
   },
   exerciseTitle: {
     fontFamily: theme.typography.family.ui,

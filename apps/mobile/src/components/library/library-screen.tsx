@@ -3,9 +3,11 @@ import { ScrollView, StyleSheet } from "react-native";
 import theme from "@/src/theme";
 import SearchBar from "./search-bar";
 import ExercisesListGrouppedByMuscules from "./exercises-list-grouped";
+import { SearchResultsList } from "./searched-exercises-list";
 
 export default function LibraryScreen() {
   const [searchQuery, setSearchQuery] = useState("");
+  const isSearching = searchQuery.trim().length > 0;
 
   return (
     <ScrollView
@@ -17,7 +19,11 @@ export default function LibraryScreen() {
       {/* SEARCH BAR */}
       <SearchBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
 
-      <ExercisesListGrouppedByMuscules />
+      {isSearching ? (
+        <SearchResultsList searchQuery={searchQuery} />
+      ) : (
+        <ExercisesListGrouppedByMuscules />
+      )}
     </ScrollView>
   );
 }

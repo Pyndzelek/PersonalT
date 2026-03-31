@@ -79,3 +79,22 @@ export function useGroupedExercises() {
     return groupedData;
   });
 }
+
+export function useSearchExercises(searchQuery: string) {
+  return useExerciseLibrary((allExercises) => {
+    if (!searchQuery || searchQuery.trim() === "") {
+      return [];
+    }
+
+    const lowerCaseQuery = searchQuery.toLowerCase().trim();
+
+    return allExercises.filter((ex) => {
+      const matchesTitle = ex.title.toLowerCase().includes(lowerCaseQuery);
+      const matchesMuscle = String(ex.primaryMuscleGroup)
+        .toLowerCase()
+        .includes(lowerCaseQuery);
+
+      return matchesTitle || matchesMuscle;
+    });
+  });
+}
