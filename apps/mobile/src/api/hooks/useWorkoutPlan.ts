@@ -1,14 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "../client";
-import type {
-  ClientActiveWorkoutPlan,
-  ClientExerciseDetails,
-  WorkoutPlanDetail,
-} from "@repo/db/validation";
+import type { ClientActiveWorkoutPlan } from "@repo/db/validation";
 
 export function useActiveWorkoutPlan<TData = ClientActiveWorkoutPlan | null>(
   select?: (data: ClientActiveWorkoutPlan | null) => TData,
 ) {
+  const queryClient = useQueryClient();
+
   return useQuery({
     queryKey: ["workout-plan", "active"],
 
@@ -62,6 +60,16 @@ export function useActiveWorkoutPlan<TData = ClientActiveWorkoutPlan | null>(
           })),
         })),
       };
+
+      // store each exercise's details in the cache under its own query key
+      parsedData.workouts.forEach((workout) => {
+        workout.workoutExercises.forEach((we) => {
+          queryClient.setQueryData(
+            ["exercise", we.exerciseDetails.id],
+            we.exerciseDetails,
+          );
+        });
+      });
 
       return parsedData;
     },

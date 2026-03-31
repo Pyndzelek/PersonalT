@@ -1,13 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type {
-  ClientActiveWorkoutPlan,
-  ClientExerciseDetails,
-} from "@repo/db/validation"; // Source of truth!
+import type { ClientExerciseDetails } from "@repo/db/validation";
 import { apiClient } from "../client";
 
 export function useExerciseLibrary<TData = ClientExerciseDetails[]>(
   select?: (data: ClientExerciseDetails[]) => TData,
 ) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: ["exercise-library"],
 
@@ -25,7 +23,10 @@ export function useExerciseLibrary<TData = ClientExerciseDetails[]>(
 
       const data = await res.json();
 
-      console.log(JSON.stringify(data, null, 2));
+      data.forEach((exercise: ClientExerciseDetails) => {
+        queryClient.setQueryData(["exercise", exercise.id], exercise);
+      });
+
       return data as ClientExerciseDetails[];
     },
     select,
@@ -72,15 +73,13 @@ export function useSearchExercises(searchQuery: string) {
 }
 
 export function useExerciseDetails(id: string) {
-  const queryClient = useQueryClient();
-
   return useQuery({
     queryKey: ["exercise", id],
     enabled: !!id,
 
     queryFn: async () => {
       const res = await apiClient.api.exercises[":id"].$get({
-        param: { id: id! },
+        param: { id },
       });
 
       if (!res.ok) throw new Error("Exercise not found");
@@ -88,43 +87,6 @@ export function useExerciseDetails(id: string) {
       const rawData = await res.json();
       return rawData as ClientExerciseDetails;
     },
-
-    // Search existing caches before EVER hitting the network
-    initialData: () => {
-      if (!id) return undefined;
-
-      // Look through the Workout Plan cache
-      const planQueries = queryClient.getQueriesData<ClientActiveWorkoutPlan>({
-        queryKey: ["workout-plan", "active"],
-      });
-
-      for (const [_, plan] of planQueries) {
-        if (plan) {
-          const match = plan.workouts
-            .flatMap((w) => w.workoutExercises)
-            .find((we) => we.exerciseId === id)?.exerciseDetails;
-
-          if (match) return match as ClientExerciseDetails; // Found it! Return instantly.
-        }
-      }
-
-      // Look through the Library cache
-      const libraryQueries = queryClient.getQueriesData<
-        ClientExerciseDetails[]
-      >({
-        queryKey: ["exercise-library"],
-      });
-
-      for (const [_, exercises] of libraryQueries) {
-        if (exercises) {
-          const match = exercises.find((ex) => ex.id === id);
-          if (match) return match; // Found it! Return instantly.
-        }
-      }
-
-      return undefined;
-    },
-
     staleTime: 1000 * 60 * 60 * 24,
   });
 }
