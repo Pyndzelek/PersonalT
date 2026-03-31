@@ -1,37 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import type { ClientExerciseDetails } from "@repo/db/validation"; // Source of truth!
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  ClientActiveWorkoutPlan,
+  ClientExerciseDetails,
+} from "@repo/db/validation"; // Source of truth!
 import { apiClient } from "../client";
-
-// export function useExercise(exerciseId: string) {
-//   return useQuery({
-//     queryKey: ["exercise", exerciseId],
-
-//     queryFn: async () => {
-//       const res = await apiClient.api.exercises[":id"].$get({
-//         param: { id: exerciseId },
-//       });
-//       if (!res.ok) {
-//         const errorData = await res.json();
-//         if ("error" in errorData) {
-//           throw new Error(errorData.error);
-//         }
-
-//         throw new Error("Failed to fetch exercise");
-//       }
-
-//       const data = await res.json();
-//       console.log("Fetched exercise data:", data);
-//       return data;
-
-//       //   return {
-//       //     ...data,
-//       //     createdAt: new Date(data.createdAt),
-//       //     updatedAt: new Date(data.updatedAt),
-//       //   } as Exercise;
-//     },
-//     enabled: !!exerciseId,
-//   });
-// }
 
 export function useExerciseLibrary<TData = ClientExerciseDetails[]>(
   select?: (data: ClientExerciseDetails[]) => TData,
@@ -96,5 +68,63 @@ export function useSearchExercises(searchQuery: string) {
 
       return matchesTitle || matchesMuscle;
     });
+  });
+}
+
+export function useExerciseDetails(id: string) {
+  const queryClient = useQueryClient();
+
+  return useQuery({
+    queryKey: ["exercise", id],
+    enabled: !!id,
+
+    queryFn: async () => {
+      const res = await apiClient.api.exercises[":id"].$get({
+        param: { id: id! },
+      });
+
+      if (!res.ok) throw new Error("Exercise not found");
+
+      const rawData = await res.json();
+      return rawData as ClientExerciseDetails;
+    },
+
+    // Search existing caches before EVER hitting the network
+    initialData: () => {
+      if (!id) return undefined;
+
+      // Look through the Workout Plan cache
+      const planQueries = queryClient.getQueriesData<ClientActiveWorkoutPlan>({
+        queryKey: ["workout-plan", "active"],
+      });
+
+      for (const [_, plan] of planQueries) {
+        if (plan) {
+          const match = plan.workouts
+            .flatMap((w) => w.workoutExercises)
+            .find((we) => we.exerciseId === id)?.exerciseDetails;
+
+          if (match) return match as ClientExerciseDetails; // Found it! Return instantly.
+        }
+      }
+
+      // Look through the Library cache
+      const libraryQueries = queryClient.getQueriesData<
+        ClientExerciseDetails[]
+      >({
+        queryKey: ["exercise-library"],
+      });
+
+      for (const [_, exercises] of libraryQueries) {
+        if (exercises) {
+          const match = exercises.find((ex) => ex.id === id);
+          if (match) return match; // Found it! Return instantly.
+        }
+      }
+
+      return undefined;
+    },
+
+    staleTime: 1000 * 60 * 60 * 24,
   });
 }

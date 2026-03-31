@@ -6,55 +6,6 @@ import type {
   WorkoutPlanDetail,
 } from "@repo/db/validation";
 
-export function useWorkoutPlanById(planId: string) {
-  return useQuery({
-    // A static key because the user only has one active plan
-    queryKey: ["workout-plan", planId],
-
-    queryFn: async () => {
-      // Note: Make sure you create this specific endpoint on your Hono backend!
-      // e.g., app.get('/api/workout-plans/my-active-plan', ...)
-      const res = await apiClient.api["workout-plans"][":id"].$get({
-        param: { id: planId },
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        if ("error" in errorData) {
-          throw new Error(errorData.error);
-        }
-
-        throw new Error("Failed to fetch workout plan");
-      }
-
-      // Automatically cast to your massive nested Drizzle/Zod type
-      const rawData = await res.json();
-      return {
-        ...rawData,
-        createdAt: new Date(rawData.createdAt),
-        updatedAt: new Date(rawData.updatedAt),
-        workouts: rawData.workouts?.map((workout: any) => ({
-          ...workout,
-          createdAt: new Date(workout.createdAt),
-          updatedAt: new Date(workout.updatedAt),
-          exercises: workout.exercises?.map((we: any) => ({
-            ...we,
-            createdAt: new Date(we.createdAt),
-            updatedAt: new Date(we.updatedAt),
-          })),
-        })),
-        assignedClient: rawData.activeAssignments?.map((cp: any) => ({
-          ...cp,
-          startDate: new Date(cp.startDate),
-          endDate: cp.endDate ? new Date(cp.endDate) : null,
-        })),
-      } as WorkoutPlanDetail;
-    },
-    // Cache settings specific to a workout plan
-    staleTime: 1000 * 60 * 15, // Consider data fresh for 15 minutes
-  });
-}
-
 export function useActiveWorkoutPlan<TData = ClientActiveWorkoutPlan | null>(
   select?: (data: ClientActiveWorkoutPlan | null) => TData,
 ) {
@@ -133,18 +84,5 @@ export function useActiveWorkoutPlan<TData = ClientActiveWorkoutPlan | null>(
 
     // Exponential backoff for retries (1s, 2s, 4s)
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
-  });
-}
-//  Helper hook to find a specific exercise from the active plan, used on the Exercise Detail screen
-export function useExerciseFromPlan(exerciseId: string | undefined) {
-  return useActiveWorkoutPlan((plan): ClientExerciseDetails | null => {
-    if (!exerciseId) return null;
-    if (!plan) return null;
-
-    const match = plan.workouts
-      .flatMap((workout) => workout.workoutExercises)
-      .find((we) => we.exerciseId === exerciseId);
-
-    return (match?.exerciseDetails as ClientExerciseDetails) || null;
   });
 }

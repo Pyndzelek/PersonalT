@@ -4,7 +4,7 @@ import theme from "@/src/theme";
 import { getMuscleLabel } from "../lib/polish-language";
 import { Card } from "./card";
 import { useLocalSearchParams } from "expo-router";
-import { useExerciseFromPlan } from "../api/hooks/useWorkoutPlan";
+import { useExerciseDetails } from "../api/hooks/useExercise";
 
 export default function ExerciseDetails({
   isDisplayedinModal = false,
@@ -13,7 +13,7 @@ export default function ExerciseDetails({
 }) {
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { data: exerciseDetails } = useExerciseFromPlan(id);
+  const { data: exerciseDetails } = useExerciseDetails(id);
 
   if (!exerciseDetails) {
     return (
