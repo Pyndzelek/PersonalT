@@ -201,3 +201,33 @@ export type WorkoutPlanDetail = WorkoutPlan & {
     })[];
   })[];
 };
+
+// --- DEDICATED TYPES FOR ACTIVE WORKOUT PLAN ON MOBILE ---
+
+export type ClientExerciseDetails = Pick<
+  Exercise,
+  | "id"
+  | "title"
+  | "description"
+  | "instructions"
+  | "primaryMuscleGroup"
+  | "videoUrl"
+  | "isArchived"
+>;
+
+export type ClientWorkoutExercise = WorkoutExercise & {
+  exerciseDetails: ClientExerciseDetails;
+};
+
+export type ClientWorkout = Workout & {
+  workoutExercises: ClientWorkoutExercise[];
+};
+
+export type ClientActiveWorkoutPlan = WorkoutPlan & {
+  workouts: ClientWorkout[];
+  assignmentDetails: {
+    startDate: Date;
+    endDate: Date | null;
+    currentWeek: number;
+  };
+};

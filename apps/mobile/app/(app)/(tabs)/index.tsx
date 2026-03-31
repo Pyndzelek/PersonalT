@@ -1,23 +1,5 @@
-import { Colors } from "@/constants/colors";
-import useAuth from "@/hooks/useAuth";
-import { Text, View } from "react-native";
+import { Redirect } from "expo-router";
 
-export default function Index() {
-  const { user } = useAuth();
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text style={{ fontSize: 22, color: Colors.text }}>
-        You are logged in as{" "}
-        <Text style={{ color: Colors.primary, fontWeight: "bold" }}>
-          {user?.name}
-        </Text>
-      </Text>
-    </View>
-  );
+export default function TabIndex() {
+  return <Redirect href="/home" />;
 }

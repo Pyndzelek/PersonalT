@@ -1,43 +1,39 @@
-import { Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { Colors } from "@/constants/colors";
+import { colors } from "@/src/theme";
+import { Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs";
 
 export default function TabsLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.textMuted,
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? "home" : "home-outline"}
-              size={24}
-              color={focused ? Colors.primary : Colors.textMuted}
-            />
-          ),
-        }}
-      />
+    <NativeTabs>
+      <NativeTabs.Trigger name="home">
+        <Label>Trening</Label>
+        <Icon
+          selectedColor={colors.primary}
+          sf={{ default: "dumbbell", selected: "dumbbell.fill" }}
+        />
+      </NativeTabs.Trigger>
 
-      <Tabs.Screen
-        name="settings"
-        options={{
-          title: "Settings",
-          tabBarIcon: ({ focused }) => (
-            <Ionicons
-              name={focused ? "settings" : "settings-outline"}
-              size={24}
-              color={focused ? Colors.primary : Colors.textMuted}
-            />
-          ),
-        }}
-      />
-    </Tabs>
+      <NativeTabs.Trigger name="library">
+        <Label>Biblioteka</Label>
+        <Icon
+          selectedColor={colors.primary}
+          sf={{ default: "book", selected: "book.fill" }}
+        />
+      </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="settings">
+        <Label>Profil</Label>
+        <Icon
+          selectedColor={colors.primary}
+          sf={{ default: "person", selected: "person.fill" }}
+        />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="api">
+        <Label>Api</Label>
+        <Icon
+          selectedColor={colors.primary}
+          sf={{ default: "chandelier.fill", selected: "dumbbell.fill" }}
+        />
+      </NativeTabs.Trigger>
+    </NativeTabs>
   );
 }

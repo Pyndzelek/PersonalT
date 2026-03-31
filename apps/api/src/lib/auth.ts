@@ -21,6 +21,18 @@ const authOptions = {
     provider: "pg",
     schema: { ...schema },
   }),
+  user: {
+    additionalFields: {
+      role: {
+        type: "string" as const,
+        defaultValue: "client",
+      },
+      trainerId: {
+        type: "string" as const,
+        required: false, // It's nullable in your DB, so it's not required here
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
   },
@@ -43,7 +55,8 @@ const authOptions = {
   trustedOrigins: [
     process.env.FRONTEND_URL || "http://localhost:3000",
     "exp://192.168.1.13:8081",
-  ], //web app
+    "exp://192.168.100.7:8081",
+  ], //web and mobile
 };
 
 export const auth = (globalThis as any).auth || betterAuth(authOptions);

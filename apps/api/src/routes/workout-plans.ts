@@ -9,7 +9,11 @@ import {
   workout,
   workoutExercise,
 } from "@repo/db/schemas";
-import { createWorkoutPlanSchema } from "@repo/db/validation";
+import {
+  createWorkoutPlanSchema,
+  type ClientActiveWorkoutPlan,
+  type ClientWorkoutExercise,
+} from "@repo/db/validation";
 
 import { auth } from "../lib/auth";
 
@@ -52,6 +56,110 @@ export const workoutPlansRoute = new Hono<AuthEnv>()
     } catch (err) {
       console.error("Fetch plans error:", err);
       return c.json({ error: "Failed to fetch workout plans" }, 500);
+    }
+  })
+
+  .get("/my-active-plan", async (c) => {
+    const user = c.get("user");
+
+    try {
+      const activeAssignment = await db.query.clientWorkoutPlan.findFirst({
+        where: (cwp, { eq, and }) =>
+          and(
+            eq(cwp.clientId, user.id), // Must belong to the logged-in user
+            eq(cwp.isActive, true), // Must be the actively assigned plan
+          ),
+        with: {
+          plan: {
+            with: {
+              workouts: {
+                orderBy: (w, { asc }) => [asc(w.orderIndex)],
+                with: {
+                  exercises: {
+                    orderBy: (we, { asc }) => [asc(we.orderIndex)],
+                    with: {
+                      exercise: {
+                        columns: {
+                          id: true,
+                          title: true,
+                          description: true,
+                          instructions: true,
+                          primaryMuscleGroup: true,
+                          videoUrl: true,
+                          isArchived: true,
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+
+      // assignment doesn't exist
+      if (!activeAssignment || !activeAssignment.plan) {
+        return c.json(
+          {
+            error: "No active workout plan found. Please contact your trainer.",
+          },
+          404,
+        );
+      }
+
+      // check if the trainer archived the plan entirely
+      if (activeAssignment.plan.isArchived) {
+        return c.json(
+          {
+            error:
+              "Your active plan is no longer available. Please contact your trainer.",
+          },
+          404, // Or 410 Gone
+        );
+      }
+
+      const mappedWorkouts = activeAssignment.plan.workouts.map((workout) => {
+        const { exercises, ...restWorkout } = workout;
+
+        return {
+          ...restWorkout,
+          // Rename 'exercises' to 'workoutExercises'
+          workoutExercises: exercises
+            .filter((we) => !we.exercise.isArchived)
+            .map((we) => {
+              const { exercise, ...restWe } = we;
+              return {
+                ...restWe,
+                // Rename 'exercise' to 'exerciseDetails'
+                exerciseDetails: exercise,
+              } as ClientWorkoutExercise;
+            }),
+        };
+      });
+
+      // final response payload
+      const responsePayload: ClientActiveWorkoutPlan = {
+        ...activeAssignment.plan,
+        workouts: mappedWorkouts,
+        assignmentDetails: {
+          startDate: activeAssignment.startDate,
+          endDate: activeAssignment.endDate,
+          currentWeek: activeAssignment.currentWeek,
+        },
+      };
+
+      // ClientActiveWorkoutPlan
+      return c.json(responsePayload, 200);
+    } catch (err) {
+      console.error("[GET /my-active-plan] Critical database failure:", err);
+      return c.json(
+        {
+          error:
+            "An unexpected server error occurred while retrieving your workout plan.",
+        },
+        500,
+      );
     }
   })
 
